@@ -125,6 +125,17 @@ enc_loop_avx (struct base64_params *p)
 	// please refer to the plain (not inline assembly) implementation. This
 	// function follows the same basic logic.
 
+	// Lookup tables.
+	const __m128i lut0 = _mm_set_epi8(
+		10, 11,  9, 10,  7,  8,  6,  7,  4,  5,  3,  4,  1,  2,  0,  1);
+
+	const __m128i lut1 = _mm_setr_epi8(
+		65, 71, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -19, -16, 0, 0);
+
+	// Temporary registers.
+	__m128i a, b, c, d, e, f;
+
+	// Bail out if there is not enough input data for at least one round.
 	if (p->src.len < 16) {
 		return;
 	}
@@ -139,16 +150,6 @@ enc_loop_avx (struct base64_params *p)
 
 	// Number of rounds remaining after the 36x loop.
 	rounds %= 36;
-
-	// Lookup tables.
-	const __m128i lut0 = _mm_set_epi8(
-		10, 11,  9, 10,  7,  8,  6,  7,  4,  5,  3,  4,  1,  2,  0,  1);
-
-	const __m128i lut1 = _mm_setr_epi8(
-		65, 71, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -19, -16, 0, 0);
-
-	// Temporary registers.
-	__m128i a, b, c, d, e, f;
 
 	__asm__ volatile (
 

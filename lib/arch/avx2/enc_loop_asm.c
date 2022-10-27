@@ -126,6 +126,22 @@ enc_loop_avx2 (struct base64_params *p)
 	// please refer to the plain (not inline assembly) implementation. This
 	// function follows the same basic logic.
 
+	// Lookup tables.
+	const __m256i lut0 = _mm256_set_epi8(
+		10, 11,  9, 10,  7,  8,  6,  7,  4,  5,  3,  4,  1,  2,  0,  1,
+		14, 15, 13, 14, 11, 12, 10, 11,  8,  9,  7,  8,  5,  6,  4,  5);
+
+	const __m256i lut1 = _mm256_setr_epi8(
+		65, 71, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -19, -16, 0, 0,
+		65, 71, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -19, -16, 0, 0);
+
+	// Temporary registers.
+	__m256i a, b, c, d, e;
+
+	// Temporary register f doubles as the shift mask for the first round.
+	__m256i f = _mm256_setr_epi32(0, 0, 1, 2, 3, 4, 5, 6);
+
+	// Bail out if there is not enough input data for at least one round.
 	if (p->src.len < 32) {
 		return;
 	}
@@ -146,38 +162,23 @@ enc_loop_avx2 (struct base64_params *p)
 	// Number of rounds remaining after the 36x loop.
 	rounds %= 36;
 
-	// Lookup tables.
-	const __m256i lut0 = _mm256_set_epi8(
-		10, 11,  9, 10,  7,  8,  6,  7,  4,  5,  3,  4,  1,  2,  0,  1,
-		14, 15, 13, 14, 11, 12, 10, 11,  8,  9,  7,  8,  5,  6,  4,  5);
-
-	const __m256i lut1 = _mm256_setr_epi8(
-		65, 71, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -19, -16, 0, 0,
-		65, 71, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -19, -16, 0, 0);
-
-	// Temporary registers.
-	__m256i a, b, c, d, e;
-
-	// Temporary register f doubles as the shift mask for the first round.
-	__m256i f = _mm256_setr_epi32(0, 0, 1, 2, 3, 4, 5, 6);
-
 	__asm__ volatile (
 
 		// The first loop iteration requires special handling to ensure
 		// that the read, which is normally done at an offset of -4,
 		// does not underflow the buffer. Load the buffer at an offset
-		// of 0 and permute the input to achieve the same effect.
+		// of 0 and "left-shift" the input to achieve the same effect.
 		LOAD("a", 0, 0)
 		"vpermd %[a], %[f], %[a] \n\t"
 
 		// Perform the standard shuffling and translation steps.
 		SHUF("a", "b", "c")
 		TRAN("a", "b", "c")
+		STOR("a", 0)
 
-		// Store the result and increment the source and dest pointers.
-		"vmovdqu %[a], (%[dst]) \n\t"
-		"add     $24,  %[src]   \n\t"
-		"add     $32,  %[dst]   \n\t"
+		// Increment the source and destination pointers.
+		"add $24, %[src] \n\t"
+		"add $32, %[dst] \n\t"
 
 		// If there are 36 rounds or more, enter a 36x unrolled loop of
 		// interleaved encoding rounds. The rounds interleave memory
