@@ -235,7 +235,7 @@ codec_bench (struct buffers *b, const struct bufsize *bs, const char *name, unsi
 }
 
 int
-main ()
+main (void)
 {
 	int ret = 0;
 	char *errmsg = NULL;
