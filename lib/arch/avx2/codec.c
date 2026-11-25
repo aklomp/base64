@@ -7,6 +7,7 @@
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
+#include "../generic/stream_enc.h"
 
 #if HAVE_AVX2
 #include <immintrin.h>
@@ -20,6 +21,7 @@
 # endif
 #endif
 
+#include "../generic/32/enc_loop.c"
 #include "dec_reshuffle.c"
 #include "dec_loop.c"
 
@@ -41,11 +43,10 @@ base64_stream_encode_avx2 (struct base64_state *state,
                            size_t              *dst_len)
 {
 #if HAVE_AVX2
-	#include "../generic/enc_head.c"
-	enc_loop_avx2(&p);
-	#include "../generic/enc_tail.c"
+	stream_enc(state, src, src_len, dst, dst_len,
+	           enc_loop_avx2, enc_loop_generic_32);
 #else
-	base64_enc_stub(state, src, src_len, dst, dst_len);
+	stream_enc_stub(state, src, src_len, dst, dst_len);
 #endif
 }
 

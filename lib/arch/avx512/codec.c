@@ -7,10 +7,12 @@
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
+#include "../generic/stream_enc.h"
 
 #if HAVE_AVX512
 #include <immintrin.h>
 
+#include "../generic/32/enc_loop.c"
 #include "../avx2/dec_reshuffle.c"
 #include "../avx2/dec_loop.c"
 #include "enc_reshuffle_translate.c"
@@ -26,11 +28,10 @@ base64_stream_encode_avx512 (struct base64_state *state,
                              size_t              *dst_len)
 {
 #if HAVE_AVX512
-	#include "../generic/enc_head.c"
-	enc_loop_avx512(&p);
-	#include "../generic/enc_tail.c"
+	stream_enc(state, src, src_len, dst, dst_len,
+	           enc_loop_avx512, enc_loop_generic_32);
 #else
-	base64_enc_stub(state, src, src_len, dst, dst_len);
+	stream_enc_stub(state, src, src_len, dst, dst_len);
 #endif
 }
 

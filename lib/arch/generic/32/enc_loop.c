@@ -1,3 +1,5 @@
+#include <string.h>
+
 static BASE64_FORCE_INLINE void
 enc_loop_generic_32_inner (struct base64_params *p)
 {

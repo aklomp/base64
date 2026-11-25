@@ -7,6 +7,7 @@
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
+#include "../generic/stream_enc.h"
 
 #if HAVE_NEON64
 #include <arm_neon.h>
@@ -62,10 +63,6 @@ load_64byte_table (const uint8_t *p)
 
 #endif	// HAVE_NEON64
 
-// Stride size is so large on these NEON 64-bit functions
-// (48 bytes encode, 64 bytes decode) that we inline the
-// uint64 codec to stay performant on smaller inputs.
-
 void
 base64_stream_encode_neon64 (struct base64_state *state,
                              const char          *src,
@@ -74,12 +71,14 @@ base64_stream_encode_neon64 (struct base64_state *state,
                              size_t              *dst_len)
 {
 #if HAVE_NEON64
-	#include "../generic/enc_head.c"
-	enc_loop_neon64(&p);
-	enc_loop_generic_64(&p);
-	#include "../generic/enc_tail.c"
+
+	// Stride size is so large on these NEON 64-bit functions (48 bytes
+	// encode, 64 bytes decode) that we inline the uint64 codec to stay
+	// performant on smaller inputs.
+	stream_enc(state, src, src_len, dst, dst_len,
+	           enc_loop_neon64, enc_loop_generic_64);
 #else
-	base64_enc_stub(state, src, src_len, dst, dst_len);
+	stream_enc_stub(state, src, src_len, dst, dst_len);
 #endif
 }
 
