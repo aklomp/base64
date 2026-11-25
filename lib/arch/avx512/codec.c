@@ -23,7 +23,7 @@ base64_stream_encode_avx512 BASE64_ENC_PARAMS
 {
 #if HAVE_AVX512
 	#include "../generic/enc_head.c"
-	enc_loop_avx512(&s, &slen, &o, &olen);
+	enc_loop_avx512(&p);
 	#include "../generic/enc_tail.c"
 #else
 	base64_enc_stub(state, src, srclen, out, outlen);

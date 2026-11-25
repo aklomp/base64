@@ -23,9 +23,9 @@ base64_stream_encode_plain BASE64_ENC_PARAMS
 {
 	#include "enc_head.c"
 #if BASE64_WORDSIZE == 32
-	enc_loop_generic_32(&s, &slen, &o, &olen);
+	enc_loop_generic_32(&p);
 #elif BASE64_WORDSIZE == 64
-	enc_loop_generic_64(&s, &slen, &o, &olen);
+	enc_loop_generic_64(&p);
 #endif
 	#include "enc_tail.c"
 }

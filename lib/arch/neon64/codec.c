@@ -71,8 +71,8 @@ base64_stream_encode_neon64 BASE64_ENC_PARAMS
 {
 #if HAVE_NEON64
 	#include "../generic/enc_head.c"
-	enc_loop_neon64(&s, &slen, &o, &olen);
-	enc_loop_generic_64(&s, &slen, &o, &olen);
+	enc_loop_neon64(&p);
+	enc_loop_generic_64(&p);
 	#include "../generic/enc_tail.c"
 #else
 	base64_enc_stub(state, src, srclen, out, outlen);

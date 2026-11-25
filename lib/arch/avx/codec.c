@@ -44,9 +44,9 @@ base64_stream_encode_avx BASE64_ENC_PARAMS
 	// AVX flags to generate better optimized AVX code.
 
 #if BASE64_AVX_USE_ASM
-	enc_loop_avx(&s, &slen, &o, &olen);
+	enc_loop_avx(&p);
 #else
-	enc_loop_ssse3(&s, &slen, &o, &olen);
+	enc_loop_ssse3(&p);
 #endif
 
 	#include "../generic/enc_tail.c"

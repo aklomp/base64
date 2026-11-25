@@ -38,7 +38,7 @@ base64_stream_encode_sse41 BASE64_ENC_PARAMS
 {
 #if HAVE_SSE41
 	#include "../generic/enc_head.c"
-	enc_loop_ssse3(&s, &slen, &o, &olen);
+	enc_loop_ssse3(&p);
 	#include "../generic/enc_tail.c"
 #else
 	base64_enc_stub(state, src, srclen, out, outlen);

@@ -1,34 +1,35 @@
-		if (slen-- == 0) {
+		if (p.src.len-- == 0) {
 			break;
 		}
-		*o++ = base64_table_enc_6bit[*s >> 2];
-		st.carry = (*s++ << 4) & 0x30;
+		*p.dst.buf++ = base64_table_enc_6bit[*p.src.buf >> 2];
+		st.carry = (*p.src.buf++ << 4) & 0x30;
 		st.bytes++;
-		olen += 1;
+		p.dst.len += 1;
 
 		// Deliberate fallthrough:
 		BASE64_FALLTHROUGH
 
-	case 1:	if (slen-- == 0) {
+	case 1:	if (p.src.len-- == 0) {
 			break;
 		}
-		*o++ = base64_table_enc_6bit[st.carry | (*s >> 4)];
-		st.carry = (*s++ << 2) & 0x3C;
+		*p.dst.buf++ = base64_table_enc_6bit[st.carry | (*p.src.buf >> 4)];
+		st.carry = (*p.src.buf++ << 2) & 0x3C;
 		st.bytes++;
-		olen += 1;
+		p.dst.len += 1;
 
 		// Deliberate fallthrough:
 		BASE64_FALLTHROUGH
 
-	case 2:	if (slen-- == 0) {
+	case 2: if (p.src.len-- == 0) {
 			break;
 		}
-		*o++ = base64_table_enc_6bit[st.carry | (*s >> 6)];
-		*o++ = base64_table_enc_6bit[*s++ & 0x3F];
+		*p.dst.buf++ = base64_table_enc_6bit[st.carry | (*p.src.buf >> 6)];
+		*p.dst.buf++ = base64_table_enc_6bit[*p.src.buf++ & 0x3F];
 		st.bytes = 0;
-		olen += 2;
+		p.dst.len += 2;
 	}
 }
+
 state->bytes = st.bytes;
 state->carry = st.carry;
-*outlen = olen;
+*outlen = p.dst.len;

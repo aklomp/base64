@@ -38,7 +38,7 @@ base64_stream_encode_avx2 BASE64_ENC_PARAMS
 {
 #if HAVE_AVX2
 	#include "../generic/enc_head.c"
-	enc_loop_avx2(&s, &slen, &o, &olen);
+	enc_loop_avx2(&p);
 	#include "../generic/enc_tail.c"
 #else
 	base64_enc_stub(state, src, srclen, out, outlen);

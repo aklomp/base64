@@ -57,8 +57,8 @@ base64_stream_encode_neon32 BASE64_ENC_PARAMS
 {
 #ifdef BASE64_USE_NEON32
 	#include "../generic/enc_head.c"
-	enc_loop_neon32(&s, &slen, &o, &olen);
-	enc_loop_generic_32(&s, &slen, &o, &olen);
+	enc_loop_neon32(&p);
+	enc_loop_generic_32(&p);
 	#include "../generic/enc_tail.c"
 #else
 	base64_enc_stub(state, src, srclen, out, outlen);

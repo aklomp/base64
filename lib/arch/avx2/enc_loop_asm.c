@@ -119,14 +119,14 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Woverlength-strings"
 
-static inline void
-enc_loop_avx2 (const uint8_t **s, size_t *slen, uint8_t **o, size_t *olen)
+static BASE64_FORCE_INLINE void
+enc_loop_avx2 (struct base64_params *p)
 {
 	// For a clearer explanation of the algorithm used by this function,
 	// please refer to the plain (not inline assembly) implementation. This
 	// function follows the same basic logic.
 
-	if (*slen < 32) {
+	if (p->src.len < 32) {
 		return;
 	}
 
@@ -134,10 +134,10 @@ enc_loop_avx2 (const uint8_t **s, size_t *slen, uint8_t **o, size_t *olen)
 	// bytes at a time an offset of -4, ensure that there will be at least
 	// 4 remaining bytes after the last round, so that the final read will
 	// not pass beyond the bounds of the input buffer.
-	size_t rounds = (*slen - 4) / 24;
+	size_t rounds = (p->src.len - 4) / 24;
 
-	*slen -= rounds * 24;   // 24 bytes consumed per round
-	*olen += rounds * 32;   // 32 bytes produced per round
+	p->src.len -= rounds * 24;   // 24 bytes consumed per round
+	p->dst.len += rounds * 32;   // 32 bytes produced per round
 
 	// Pre-decrement the number of rounds to get the number of rounds
 	// *after* the first round, which is handled as a special case.
@@ -264,8 +264,8 @@ enc_loop_avx2 (const uint8_t **s, size_t *slen, uint8_t **o, size_t *olen)
 		// Outputs (modified).
 		: [rounds] "+r"  (rounds),
 		  [loops]  "+r"  (loops),
-		  [src]    "+r"  (*s),
-		  [dst]    "+r"  (*o),
+		  [src]    "+r"  (p->src.buf),
+		  [dst]    "+r"  (p->dst.buf),
 		  [a]      "=&x" (a),
 		  [b]      "=&x" (b),
 		  [c]      "=&x" (c),
