@@ -8,7 +8,7 @@
 // offset at which the register is loaded is set by the given round and a
 // constant offset.
 #define LOAD(R0, ROUND, OFFSET) \
-	"vlddqu ("#ROUND" * 24 + "#OFFSET")(%[src]), %["R0"] \n\t"
+	"vmovdqu ("#ROUND" * 24 + "#OFFSET")(%[src]), %["R0"] \n\t"
 
 // Generate a block of inline assembly that deinterleaves and shuffles register
 // R0 using preloaded constants. Outputs in R0 and R1.

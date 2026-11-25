@@ -7,7 +7,7 @@
 // Generate a block of inline assembly that loads register R0 from memory. The
 // offset at which the register is loaded is set by the given round.
 #define LOAD(R0, ROUND) \
-	"vlddqu ("#ROUND" * 12)(%[src]), %["R0"] \n\t"
+	"vmovdqu ("#ROUND" * 12)(%[src]), %["R0"] \n\t"
 
 // Generate a block of inline assembly that deinterleaves and shuffles register
 // R0 using preloaded constants. Outputs in R0 and R1.
