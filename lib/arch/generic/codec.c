@@ -7,6 +7,7 @@
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
+#include "stream_dec.h"
 #include "stream_enc.h"
 
 #if BASE64_WORDSIZE == 32
@@ -42,9 +43,10 @@ base64_stream_decode_plain (struct base64_state *state,
                             char                *dst,
                             size_t              *dst_len)
 {
-	#include "dec_head.c"
 #if BASE64_WORDSIZE >= 32
-	dec_loop_generic_32(&p);
+	return stream_dec(state, src, src_len, dst, dst_len,
+	                  dec_loop_generic_32, NULL);
+#else
+	return stream_dec(state, src, src_len, dst, dst_len, NULL, NULL);
 #endif
-	#include "dec_tail.c"
 }

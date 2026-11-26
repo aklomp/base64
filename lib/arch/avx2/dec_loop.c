@@ -37,13 +37,13 @@ dec_loop_avx2_inner (struct base64_params *p, size_t *rounds)
 	const __m256i eq_2F = _mm256_cmpeq_epi8(str, mask_2F);
 	const __m256i roll  = _mm256_shuffle_epi8(lut_roll, _mm256_add_epi8(eq_2F, hi_nibbles));
 
-	// Now simply add the delta values to the input:
+	// Now simply add the delta values to the input.
 	str = _mm256_add_epi8(str, roll);
 
-	// Reshuffle the input to packed 12-byte output format:
+	// Reshuffle the input to packed 12-byte output format.
 	str = dec_reshuffle(str);
 
-	// Store the output:
+	// Store the output.
 	_mm256_storeu_si256((__m256i *) p->dst.buf, str);
 
 	p->src.buf += 32;

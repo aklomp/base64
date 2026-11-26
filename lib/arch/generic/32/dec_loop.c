@@ -1,3 +1,5 @@
+#include <string.h>
+
 static BASE64_FORCE_INLINE int
 dec_loop_generic_32_inner (struct base64_params *p, size_t *rounds)
 {
@@ -29,7 +31,7 @@ dec_loop_generic_32_inner (struct base64_params *p, size_t *rounds)
 	return 1;
 }
 
-static inline void
+static BASE64_FORCE_INLINE void
 dec_loop_generic_32 (struct base64_params *p)
 {
 	if (p->src.len < 8) {

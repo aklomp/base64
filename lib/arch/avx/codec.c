@@ -7,6 +7,7 @@
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
+#include "../generic/stream_dec.h"
 #include "../generic/stream_enc.h"
 
 #if HAVE_AVX
@@ -21,6 +22,7 @@
 # endif
 #endif
 
+#include "../generic/32/dec_loop.c"
 #include "../generic/32/enc_loop.c"
 #include "../ssse3/dec_reshuffle.c"
 #include "../ssse3/dec_loop.c"
@@ -68,10 +70,9 @@ base64_stream_decode_avx (struct base64_state *state,
                           size_t              *dst_len)
 {
 #if HAVE_AVX
-	#include "../generic/dec_head.c"
-	dec_loop_ssse3(&p);
-	#include "../generic/dec_tail.c"
+	return stream_dec(state, src, src_len, dst, dst_len,
+	                  dec_loop_ssse3, dec_loop_generic_32);
 #else
-	return base64_dec_stub(state, src, src_len, dst, dst_len);
+	return stream_dec_stub(state, src, src_len, dst, dst_len);
 #endif
 }
