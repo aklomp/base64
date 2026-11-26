@@ -53,7 +53,11 @@ vqtbl1q_u8 (const uint8x16_t lut, const uint8x16_t indices)
 // uint32 codec to stay performant on smaller inputs.
 
 void
-base64_stream_encode_neon32 BASE64_ENC_PARAMS
+base64_stream_encode_neon32 (struct base64_state *state,
+                             const char          *src,
+                             size_t               src_len,
+                             char                *dst,
+                             size_t              *dst_len)
 {
 #ifdef BASE64_USE_NEON32
 	#include "../generic/enc_head.c"
@@ -61,7 +65,7 @@ base64_stream_encode_neon32 BASE64_ENC_PARAMS
 	enc_loop_generic_32(&p);
 	#include "../generic/enc_tail.c"
 #else
-	base64_enc_stub(state, src, srclen, out, outlen);
+	base64_enc_stub(state, src, src_len, dst, dst_len);
 #endif
 }
 

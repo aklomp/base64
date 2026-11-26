@@ -19,14 +19,18 @@
 #endif	// HAVE_AVX512
 
 void
-base64_stream_encode_avx512 BASE64_ENC_PARAMS
+base64_stream_encode_avx512 (struct base64_state *state,
+                             const char          *src,
+                             size_t               src_len,
+                             char                *dst,
+                             size_t              *dst_len)
 {
 #if HAVE_AVX512
 	#include "../generic/enc_head.c"
 	enc_loop_avx512(&p);
 	#include "../generic/enc_tail.c"
 #else
-	base64_enc_stub(state, src, srclen, out, outlen);
+	base64_enc_stub(state, src, src_len, dst, dst_len);
 #endif
 }
 

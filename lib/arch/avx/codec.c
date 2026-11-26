@@ -34,7 +34,11 @@
 #endif	// HAVE_AVX
 
 void
-base64_stream_encode_avx BASE64_ENC_PARAMS
+base64_stream_encode_avx (struct base64_state *state,
+                          const char          *src,
+                          size_t               src_len,
+                          char                *dst,
+                          size_t              *dst_len)
 {
 #if HAVE_AVX
 	#include "../generic/enc_head.c"
@@ -51,7 +55,7 @@ base64_stream_encode_avx BASE64_ENC_PARAMS
 
 	#include "../generic/enc_tail.c"
 #else
-	base64_enc_stub(state, src, srclen, out, outlen);
+	base64_enc_stub(state, src, src_len, dst, dst_len);
 #endif
 }
 

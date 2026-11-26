@@ -67,7 +67,11 @@ load_64byte_table (const uint8_t *p)
 // uint64 codec to stay performant on smaller inputs.
 
 void
-base64_stream_encode_neon64 BASE64_ENC_PARAMS
+base64_stream_encode_neon64 (struct base64_state *state,
+                             const char          *src,
+                             size_t               src_len,
+                             char                *dst,
+                             size_t              *dst_len)
 {
 #if HAVE_NEON64
 	#include "../generic/enc_head.c"
@@ -75,7 +79,7 @@ base64_stream_encode_neon64 BASE64_ENC_PARAMS
 	enc_loop_generic_64(&p);
 	#include "../generic/enc_tail.c"
 #else
-	base64_enc_stub(state, src, srclen, out, outlen);
+	base64_enc_stub(state, src, src_len, dst, dst_len);
 #endif
 }
 
