@@ -1,11 +1,15 @@
 int ret = 0;
-const uint8_t *s = (const uint8_t *) src;
-uint8_t *o = (uint8_t *) out;
 uint8_t q;
 
 // Use local temporaries to avoid cache thrashing:
-size_t olen = 0;
-size_t slen = srclen;
+struct base64_params p = {
+	.state  = state,
+	.src.buf = (const uint8_t *) src,
+	.src.len = srclen,
+	.dst.buf = (uint8_t *) out,
+	.dst.len = 0,
+};
+
 struct base64_state st;
 st.eof = state->eof;
 st.bytes = state->bytes;
@@ -16,10 +20,10 @@ if (st.eof) {
 	*outlen = 0;
 	ret = 0;
 	// If there was a trailing '=' to check, check it:
-	if (slen && (st.eof == BASE64_AEOF)) {
+	if (p.src.len && (st.eof == BASE64_AEOF)) {
 		state->bytes = 0;
 		state->eof = BASE64_EOF;
-		ret = ((base64_table_dec_8bit[*s++] == 254) && (slen == 1)) ? 1 : 0;
+		ret = ((base64_table_dec_8bit[*p.src.buf++] == 254) && (p.src.len == 1)) ? 1 : 0;
 	}
 	return ret;
 }
