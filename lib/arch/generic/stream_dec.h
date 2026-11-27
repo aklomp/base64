@@ -1,3 +1,85 @@
+// Handle byte 2 (the third byte) of a Base64-encoded quad. This byte can
+// either be a valid Base64 character, or it can be a padding character, '='.
+// Returns 1/true if the byte is valid, 0/false if the byte is invalid.
+static BASE64_FORCE_INLINE int
+handle_byte_2 (struct base64_params *p,
+               struct base64_state  *st)
+{
+	// Fetch and decode the byte.
+	const uint8_t q = base64_table_dec_8bit[*p->src.buf];
+
+	// Check the input character.
+	switch (q) {
+	case 255:
+		// Invalid input regardless of EOF state. Abort.
+		return 0;
+
+	case 254:
+		// The input character is the padding character. Set the
+		// "almost EOF" flag to signal that the fourth byte in the quad
+		// must be the padding character.
+		st->eof = BASE64_AEOF;
+		break;
+
+	default:
+		// The input character is a regular Base64 character.
+		*p->dst.buf++ = st->carry | (q >> 2);
+		st->carry = q << 6;
+		break;
+	}
+
+	// Move to the next byte.
+	st->bytes = 3;
+	p->src.buf++;
+	p->src.len--;
+
+	return 1;
+}
+
+// Handle byte 3 (the fourth byte) of a Base64-encoded quad. This byte can
+// either be a valid Base64 character, or it can be a padding character. If the
+// previous byte was a padding character, this byte must also be one.
+// Returns 1/true if the byte is valid, 0/false if the byte is invalid.
+static BASE64_FORCE_INLINE int
+handle_byte_3 (struct base64_params *p,
+               struct base64_state  *st)
+{
+	// Fetch and decode the byte.
+	const uint8_t q = base64_table_dec_8bit[*p->src.buf];
+
+	// If the "almost EOF" flag is set, this input character *must* be the
+	// padding character.
+	if (q != 254 && st->eof == BASE64_AEOF) {
+		return 0;
+	}
+
+	// Check the input character.
+	switch (q) {
+	case 255:
+		// Invalid input regardless of EOF state. Abort.
+		return 0;
+
+	case 254:
+		// The input character is the padding character. When the
+		// padding character appears in the last byte, it always
+		// signals EOF.
+		st->eof = BASE64_EOF;
+		break;
+
+	default:
+		// The input character is a regular Base64 character.
+		*p->dst.buf++ = st->carry | q;
+		break;
+	}
+
+	// Move to the next byte.
+	st->bytes = 0;
+	p->src.buf++;
+	p->src.len--;
+
+	return 1;
+}
+
 // This function represents a generic Base64 stream decoder. A stream decoder
 // can be re-entered and will resume processing from its previous position.
 // Generic means that this function takes up to two function pointers to
@@ -45,17 +127,10 @@ stream_dec (struct base64_state *state,
 	st.bytes = state->bytes;
 	st.carry = state->carry;
 
-	// If we previously saw an EOF or an invalid character, bail out.
-	if (st.eof) {
+	// Return false if EOF has been reached and new bytes are incoming.
+	if (st.eof == BASE64_EOF && p.src.len > 0) {
 		*dst_len = 0;
-		ret = 0;
-		// If there was a trailing '=' to check, check it:
-		if (p.src.len && (st.eof == BASE64_AEOF)) {
-			state->bytes = 0;
-			state->eof = BASE64_EOF;
-			ret = ((base64_table_dec_8bit[*p.src.buf++] == 254) && (p.src.len == 1)) ? 1 : 0;
-		}
-		return ret;
+		return 0;
 	}
 
 	// Decode four 6-bit numbers (a "quad") into three bytes.
@@ -99,107 +174,87 @@ stream_dec (struct base64_state *state,
 		for (;;)
 		{
 			// Yield with success if there is no more input data.
-			if (p.src.len-- == 0) {
+			if (p.src.len == 0) {
 				ret = 1;
 				break;
 			}
 
-			// Fetch and decode the byte.
-			if ((q = base64_table_dec_8bit[*p.src.buf++]) >= 254) {
-				st.eof = BASE64_EOF;
-				// Treat character '=' as invalid for byte 0.
+			// Fetch and decode the byte. Treat character '=' as
+			// invalid for byte 0.
+			if ((q = base64_table_dec_8bit[*p.src.buf]) >= 254) {
 				break;
 			}
 			st.carry = q << 2;
 			st.bytes = 1;
+			p.src.buf++;
+			p.src.len--;
 
 			// Deliberate fallthrough.
 			BASE64_FALLTHROUGH
 
 		case 1:
 			// Yield with success if there is no more input data.
-			if (p.src.len-- == 0) {
+			if (p.src.len == 0) {
 				ret = 1;
 				break;
 			}
 
-			// Fetch and decode the byte.
-			if ((q = base64_table_dec_8bit[*p.src.buf++]) >= 254) {
-				st.eof = BASE64_EOF;
-				// Treat character '=' as invalid for byte 1.
+			// Fetch and decode the byte. Treat character '=' as
+			// invalid for byte 1.
+			if ((q = base64_table_dec_8bit[*p.src.buf]) >= 254) {
 				break;
 			}
 			*p.dst.buf++ = st.carry | (q >> 4);
 			st.carry = q << 4;
 			st.bytes = 2;
+			p.src.buf++;
+			p.src.len--;
 
 			// Deliberate fallthrough.
 			BASE64_FALLTHROUGH
 
 		case 2:
 			// Yield with success if there is no more input data.
-			if (p.src.len-- == 0) {
+			if (p.src.len == 0) {
 				ret = 1;
 				break;
 			}
 
-			// Fetch and decode the byte.
-			if ((q = base64_table_dec_8bit[*p.src.buf++]) >= 254) {
-				st.bytes = 3;
-				// When q == 254, the input char is '='.
-				// Check if next byte is also '=':
-				if (q == 254) {
-					if (p.src.len-- != 0) {
-						st.bytes = 0;
-						// EOF:
-						st.eof = BASE64_EOF;
-						q = base64_table_dec_8bit[*p.src.buf++];
-						ret = ((q == 254) && (p.src.len == 0)) ? 1 : 0;
-						break;
-					}
-					else {
-						// Almost EOF
-						st.eof = BASE64_AEOF;
-						ret = 1;
-						break;
-					}
-				}
-				// If we get here, there was an error:
+			// Handle this byte in a separate function.
+			if (!handle_byte_2(&p, &st)) {
 				break;
 			}
-			*p.dst.buf++ = st.carry | (q >> 2);
-			st.carry = q << 6;
-			st.bytes = 3;
 
 			// Deliberate fallthrough.
 			BASE64_FALLTHROUGH
 
 		case 3:
 			// Yield with success if there is no more input data.
-			if (p.src.len-- == 0) {
+			if (p.src.len == 0) {
 				ret = 1;
 				break;
 			}
 
-			// Fetch and decode the byte.
-			if ((q = base64_table_dec_8bit[*p.src.buf++]) >= 254) {
-				st.bytes = 0;
-				st.eof = BASE64_EOF;
-				// When q == 254, the input char is '='. Return 1 and EOF.
-				// When q == 255, the input char is invalid. Return 0 and EOF.
-				ret = ((q == 254) && (p.src.len == 0)) ? 1 : 0;
+			// Handle this byte in a separate function.
+			if (!handle_byte_3(&p, &st)) {
 				break;
 			}
-			*p.dst.buf++ = st.carry | q;
-			st.carry = 0;
-			st.bytes = 0;
+
+			// Yield with false if the stream reached EOF but more
+			// data is pending.
+			if (st.eof == BASE64_EOF && p.src.len > 0) {
+				break;
+			}
 		}
 	}
 
 	// Update the state variables with the temporaries.
-	state->eof = st.eof;
 	state->bytes = st.bytes;
 	state->carry = st.carry;
+
+	// If this function returns 0/false to signal a decoding error, it
+	// always means that the stream is considered invalid from here on.
+	state->eof = (ret) ? st.eof : BASE64_EOF;
 
 	// Calculate the number of bytes written to the destination buffer.
 	*dst_len = p.dst.buf - (uint8_t *) dst;
