@@ -1,7 +1,7 @@
 #include <string.h>
 
 static BASE64_FORCE_INLINE int
-dec_loop_generic_32_inner (struct base64_params *p, size_t *rounds)
+dec_loop_generic_32_inner (struct base64_params *p)
 {
 	const uint32_t str
 		= base64_table_dec_32bit_d0[p->src.buf[0]]
@@ -26,7 +26,6 @@ dec_loop_generic_32_inner (struct base64_params *p, size_t *rounds)
 
 	p->src.buf += 4;
 	p->dst.buf += 3;
-	*rounds -= 1;
 
 	return 1;
 }
@@ -44,38 +43,36 @@ dec_loop_generic_32 (struct base64_params *p)
 	// end-of-string markers.)
 	size_t rounds = (p->src.len - 4) / 4;
 
-	do {
-		if (rounds >= 8) {
-			if (dec_loop_generic_32_inner(p, &rounds) &&
-			    dec_loop_generic_32_inner(p, &rounds) &&
-			    dec_loop_generic_32_inner(p, &rounds) &&
-			    dec_loop_generic_32_inner(p, &rounds) &&
-			    dec_loop_generic_32_inner(p, &rounds) &&
-			    dec_loop_generic_32_inner(p, &rounds) &&
-			    dec_loop_generic_32_inner(p, &rounds) &&
-			    dec_loop_generic_32_inner(p, &rounds)) {
-				continue;
-			}
-			break;
+	for (size_t i = rounds / 8; i > 0; i--) {
+		if (!dec_loop_generic_32_inner(p) ||
+		    !dec_loop_generic_32_inner(p) ||
+		    !dec_loop_generic_32_inner(p) ||
+		    !dec_loop_generic_32_inner(p) ||
+		    !dec_loop_generic_32_inner(p) ||
+		    !dec_loop_generic_32_inner(p) ||
+		    !dec_loop_generic_32_inner(p) ||
+		    !dec_loop_generic_32_inner(p)) {
+			return;
 		}
-		if (rounds >= 4) {
-			if (dec_loop_generic_32_inner(p, &rounds) &&
-			    dec_loop_generic_32_inner(p, &rounds) &&
-			    dec_loop_generic_32_inner(p, &rounds) &&
-			    dec_loop_generic_32_inner(p, &rounds)) {
-				continue;
-			}
-			break;
-		}
-		if (rounds >= 2) {
-			if (dec_loop_generic_32_inner(p, &rounds) &&
-			    dec_loop_generic_32_inner(p, &rounds)) {
-				continue;
-			}
-			break;
-		}
-		dec_loop_generic_32_inner(p, &rounds);
-		break;
+	}
 
-	} while (rounds > 0);
+	if ((rounds & 7) >= 4) {
+		if (!dec_loop_generic_32_inner(p) ||
+		    !dec_loop_generic_32_inner(p) ||
+		    !dec_loop_generic_32_inner(p) ||
+		    !dec_loop_generic_32_inner(p)) {
+			return;
+		}
+	}
+
+	if ((rounds & 3) >= 2) {
+		if (!dec_loop_generic_32_inner(p) ||
+		    !dec_loop_generic_32_inner(p)) {
+			return;
+		}
+	}
+
+	if (rounds & 1) {
+		dec_loop_generic_32_inner(p);
+	}
 }
