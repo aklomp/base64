@@ -7,6 +7,7 @@
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
+#include "../generic/stream_enc.h"
 
 #ifdef __arm__
 #  if (defined(__ARM_NEON__) || defined(__ARM_NEON)) && HAVE_NEON32
@@ -48,10 +49,6 @@ vqtbl1q_u8 (const uint8x16_t lut, const uint8x16_t indices)
 
 #endif	// BASE64_USE_NEON32
 
-// Stride size is so large on these NEON 32-bit functions
-// (48 bytes encode, 32 bytes decode) that we inline the
-// uint32 codec to stay performant on smaller inputs.
-
 void
 base64_stream_encode_neon32 (struct base64_state *state,
                              const char          *src,
@@ -60,12 +57,14 @@ base64_stream_encode_neon32 (struct base64_state *state,
                              size_t              *dst_len)
 {
 #ifdef BASE64_USE_NEON32
-	#include "../generic/enc_head.c"
-	enc_loop_neon32(&p);
-	enc_loop_generic_32(&p);
-	#include "../generic/enc_tail.c"
+
+	// Stride size is so large on these NEON 32-bit functions (48 bytes
+	// encode, 32 bytes decode) that we inline the uint32 codec to stay
+	// performant on smaller inputs.
+	stream_enc(state, src, src_len, dst, dst_len,
+	           enc_loop_neon32, enc_loop_generic_32);
 #else
-	base64_enc_stub(state, src, src_len, dst, dst_len);
+	stream_enc_stub(state, src, src_len, dst, dst_len);
 #endif
 }
 
