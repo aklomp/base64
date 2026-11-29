@@ -49,9 +49,6 @@ struct base64_params {
 		// byte.
 		uint8_t *buf;
 
-		// Number of bytes written to the destination buffer.
-		size_t len;
-
 	} dst;
 };
 

@@ -7,7 +7,6 @@ struct base64_params p = {
 	.src.buf = (const uint8_t *) src,
 	.src.len = srclen,
 	.dst.buf = (uint8_t *) out,
-	.dst.len = 0,
 };
 
 struct base64_state st;
