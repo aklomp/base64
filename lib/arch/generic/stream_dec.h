@@ -151,21 +151,35 @@ stream_dec (struct base64_state *state,
 			// efficiently decode as many quads as possible.
 			// Expect the compiler to inline the entire function(s)
 			// at this location. The functions are responsible for
-			// updating the source and destination pointers/lengths
+			// updating the source and destination pointers
 			// according to how much they have processed.
 			// If the functions encounter any padding characters or
 			// input errors, they are expected to stop after the
 			// last good quad, so that the bytewise code below can
 			// take over to handle the situation.
 			if (accel1_fn) {
+				const uint8_t *src_orig = p.src.buf;
+
+				// Call the acceleration function.
 				accel1_fn(&p);
+
+				// Update the source buffer length based on the
+				// amount of source bytes consumed.
+				p.src.len -= (p.src.buf - src_orig);
 			}
 
 			// If a second acceleration function is defined (with
 			// less wide SIMD than the first one), invoke it here
 			// as a secondary stage.
 			if (accel2_fn) {
+				const uint8_t *src_orig = p.src.buf;
+
+				// Call the acceleration function.
 				accel2_fn(&p);
+
+				// Update the source buffer length based on the
+				// amount of source bytes consumed.
+				p.src.len -= (p.src.buf - src_orig);
 			}
 
 		// Duff's device, a for() loop inside a switch() statement.

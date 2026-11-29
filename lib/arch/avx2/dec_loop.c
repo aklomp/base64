@@ -66,8 +66,6 @@ dec_loop_avx2 (struct base64_params *p)
 	// two end-of-string markers.)
 	size_t rounds = (p->src.len - 13) / 32;
 
-	p->src.len -= rounds * 32;	// 32 bytes consumed per round
-
 	do {
 		if (rounds >= 8) {
 			if (dec_loop_avx2_inner(p, &rounds) &&
@@ -102,7 +100,4 @@ dec_loop_avx2 (struct base64_params *p)
 		break;
 
 	} while (rounds > 0);
-
-	// Adjust for any rounds that were skipped.
-	p->src.len += rounds * 32;
 }

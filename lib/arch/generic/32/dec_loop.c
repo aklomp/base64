@@ -44,8 +44,6 @@ dec_loop_generic_32 (struct base64_params *p)
 	// end-of-string markers.)
 	size_t rounds = (p->src.len - 4) / 4;
 
-	p->src.len -= rounds * 4;	// 4 bytes consumed per round
-
 	do {
 		if (rounds >= 8) {
 			if (dec_loop_generic_32_inner(p, &rounds) &&
@@ -80,7 +78,4 @@ dec_loop_generic_32 (struct base64_params *p)
 		break;
 
 	} while (rounds > 0);
-
-	// Adjust for any rounds that were skipped.
-	p->src.len += rounds * 4;
 }
