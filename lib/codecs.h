@@ -34,24 +34,6 @@ struct base64_params {
 	} dst;
 };
 
-// This function is used as a stub when a certain decoder is not compiled in.
-// It discards the inputs and returns an invalid decoding result.
-static inline int
-base64_dec_stub (struct base64_state *state,
-                 const char          *src,
-                 size_t               src_len,
-                 char                *dst,
-                 size_t              *dst_len)
-{
-	(void) state;
-	(void) src;
-	(void) src_len;
-	(void) dst;
-	(void) dst_len;
-
-	return -1;
-}
-
 typedef void (* base64_enc_fn) (struct base64_state *, const char *, size_t, char *, size_t *);
 typedef int  (* base64_dec_fn) (struct base64_state *, const char *, size_t, char *, size_t *);
 
