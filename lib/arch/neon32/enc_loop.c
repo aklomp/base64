@@ -132,36 +132,32 @@ enc_loop_neon32_inner (struct base64_params *p)
 static BASE64_FORCE_INLINE void
 enc_loop_neon32 (struct base64_params *p)
 {
-	size_t rounds = p->src.len / 48;
+	const size_t rounds = p->src.len / 48;
 
-	while (rounds > 0) {
-		if (rounds >= 8) {
-			enc_loop_neon32_inner(p);
-			enc_loop_neon32_inner(p);
-			enc_loop_neon32_inner(p);
-			enc_loop_neon32_inner(p);
-			enc_loop_neon32_inner(p);
-			enc_loop_neon32_inner(p);
-			enc_loop_neon32_inner(p);
-			enc_loop_neon32_inner(p);
-			rounds -= 8;
-			continue;
-		}
-		if (rounds >= 4) {
-			enc_loop_neon32_inner(p);
-			enc_loop_neon32_inner(p);
-			enc_loop_neon32_inner(p);
-			enc_loop_neon32_inner(p);
-			rounds -= 4;
-			continue;
-		}
-		if (rounds >= 2) {
-			enc_loop_neon32_inner(p);
-			enc_loop_neon32_inner(p);
-			rounds -= 2;
-			continue;
-		}
+	for (size_t i = rounds / 8; i > 0; i--) {
 		enc_loop_neon32_inner(p);
-		break;
+		enc_loop_neon32_inner(p);
+		enc_loop_neon32_inner(p);
+		enc_loop_neon32_inner(p);
+		enc_loop_neon32_inner(p);
+		enc_loop_neon32_inner(p);
+		enc_loop_neon32_inner(p);
+		enc_loop_neon32_inner(p);
+	}
+
+	if ((rounds & 7) >= 4) {
+		enc_loop_neon32_inner(p);
+		enc_loop_neon32_inner(p);
+		enc_loop_neon32_inner(p);
+		enc_loop_neon32_inner(p);
+	}
+
+	if ((rounds & 3) >= 2) {
+		enc_loop_neon32_inner(p);
+		enc_loop_neon32_inner(p);
+	}
+
+	if (rounds & 1) {
+		enc_loop_neon32_inner(p);
 	}
 }

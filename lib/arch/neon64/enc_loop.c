@@ -25,39 +25,35 @@ enc_loop_neon64_inner (struct base64_params *p, const uint8x16x4_t tbl_enc)
 static BASE64_FORCE_INLINE void
 enc_loop_neon64 (struct base64_params *p)
 {
-	size_t rounds = p->src.len / 48;
+	const size_t rounds = p->src.len / 48;
 
-	// Load the encoding table:
+	// Load the encoding table.
 	const uint8x16x4_t tbl_enc = load_64byte_table(base64_table_enc_6bit);
 
-	while (rounds > 0) {
-		if (rounds >= 8) {
-			enc_loop_neon64_inner(p, tbl_enc);
-			enc_loop_neon64_inner(p, tbl_enc);
-			enc_loop_neon64_inner(p, tbl_enc);
-			enc_loop_neon64_inner(p, tbl_enc);
-			enc_loop_neon64_inner(p, tbl_enc);
-			enc_loop_neon64_inner(p, tbl_enc);
-			enc_loop_neon64_inner(p, tbl_enc);
-			enc_loop_neon64_inner(p, tbl_enc);
-			rounds -= 8;
-			continue;
-		}
-		if (rounds >= 4) {
-			enc_loop_neon64_inner(p, tbl_enc);
-			enc_loop_neon64_inner(p, tbl_enc);
-			enc_loop_neon64_inner(p, tbl_enc);
-			enc_loop_neon64_inner(p, tbl_enc);
-			rounds -= 4;
-			continue;
-		}
-		if (rounds >= 2) {
-			enc_loop_neon64_inner(p, tbl_enc);
-			enc_loop_neon64_inner(p, tbl_enc);
-			rounds -= 2;
-			continue;
-		}
+	for (size_t i = rounds / 8; i > 0; i--) {
 		enc_loop_neon64_inner(p, tbl_enc);
-		break;
+		enc_loop_neon64_inner(p, tbl_enc);
+		enc_loop_neon64_inner(p, tbl_enc);
+		enc_loop_neon64_inner(p, tbl_enc);
+		enc_loop_neon64_inner(p, tbl_enc);
+		enc_loop_neon64_inner(p, tbl_enc);
+		enc_loop_neon64_inner(p, tbl_enc);
+		enc_loop_neon64_inner(p, tbl_enc);
+	}
+
+	if ((rounds & 7) >= 4) {
+		enc_loop_neon64_inner(p, tbl_enc);
+		enc_loop_neon64_inner(p, tbl_enc);
+		enc_loop_neon64_inner(p, tbl_enc);
+		enc_loop_neon64_inner(p, tbl_enc);
+	}
+
+	if ((rounds & 3) >= 2) {
+		enc_loop_neon64_inner(p, tbl_enc);
+		enc_loop_neon64_inner(p, tbl_enc);
+	}
+
+	if (rounds & 1) {
+		enc_loop_neon64_inner(p, tbl_enc);
 	}
 }

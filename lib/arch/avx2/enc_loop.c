@@ -50,35 +50,31 @@ enc_loop_avx2 (struct base64_params *p)
 	enc_loop_avx2_inner_first(p);
 	rounds--;
 
-	while (rounds > 0) {
-		if (rounds >= 8) {
-			enc_loop_avx2_inner(p);
-			enc_loop_avx2_inner(p);
-			enc_loop_avx2_inner(p);
-			enc_loop_avx2_inner(p);
-			enc_loop_avx2_inner(p);
-			enc_loop_avx2_inner(p);
-			enc_loop_avx2_inner(p);
-			enc_loop_avx2_inner(p);
-			rounds -= 8;
-			continue;
-		}
-		if (rounds >= 4) {
-			enc_loop_avx2_inner(p);
-			enc_loop_avx2_inner(p);
-			enc_loop_avx2_inner(p);
-			enc_loop_avx2_inner(p);
-			rounds -= 4;
-			continue;
-		}
-		if (rounds >= 2) {
-			enc_loop_avx2_inner(p);
-			enc_loop_avx2_inner(p);
-			rounds -= 2;
-			continue;
-		}
+	for (size_t i = rounds / 8; i > 0; i--) {
 		enc_loop_avx2_inner(p);
-		break;
+		enc_loop_avx2_inner(p);
+		enc_loop_avx2_inner(p);
+		enc_loop_avx2_inner(p);
+		enc_loop_avx2_inner(p);
+		enc_loop_avx2_inner(p);
+		enc_loop_avx2_inner(p);
+		enc_loop_avx2_inner(p);
+	}
+
+	if ((rounds & 7) >= 4) {
+		enc_loop_avx2_inner(p);
+		enc_loop_avx2_inner(p);
+		enc_loop_avx2_inner(p);
+		enc_loop_avx2_inner(p);
+	}
+
+	if ((rounds & 3) >= 2) {
+		enc_loop_avx2_inner(p);
+		enc_loop_avx2_inner(p);
+	}
+
+	if (rounds & 1) {
+		enc_loop_avx2_inner(p);
 	}
 
 	// Add the offset back.
