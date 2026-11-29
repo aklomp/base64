@@ -66,7 +66,7 @@
 // 1111 0x10 andlut     0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10
 
 static BASE64_FORCE_INLINE int
-dec_loop_ssse3_inner (struct base64_params *p, size_t *rounds)
+dec_loop_ssse3_inner (struct base64_params *p)
 {
 	const __m128i lut_lo = _mm_setr_epi8(
 		0x15, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11,
@@ -111,7 +111,6 @@ dec_loop_ssse3_inner (struct base64_params *p, size_t *rounds)
 
 	p->src.buf += 16;
 	p->dst.buf += 12;
-	*rounds -= 1;
 
 	return 1;
 }
@@ -129,43 +128,36 @@ dec_loop_ssse3 (struct base64_params *p)
 	// end-of-string markers.)
 	size_t rounds = (p->src.len - 8) / 16;
 
-	p->src.len -= rounds * 16;	// 16 bytes consumed per round
-
-	do {
-		if (rounds >= 8) {
-			if (dec_loop_ssse3_inner(p, &rounds) &&
-			    dec_loop_ssse3_inner(p, &rounds) &&
-			    dec_loop_ssse3_inner(p, &rounds) &&
-			    dec_loop_ssse3_inner(p, &rounds) &&
-			    dec_loop_ssse3_inner(p, &rounds) &&
-			    dec_loop_ssse3_inner(p, &rounds) &&
-			    dec_loop_ssse3_inner(p, &rounds) &&
-			    dec_loop_ssse3_inner(p, &rounds)) {
-				continue;
-			}
-			break;
+	for (size_t i = rounds / 8; i > 0; i--) {
+		if (!dec_loop_ssse3_inner(p) ||
+		    !dec_loop_ssse3_inner(p) ||
+		    !dec_loop_ssse3_inner(p) ||
+		    !dec_loop_ssse3_inner(p) ||
+		    !dec_loop_ssse3_inner(p) ||
+		    !dec_loop_ssse3_inner(p) ||
+		    !dec_loop_ssse3_inner(p) ||
+		    !dec_loop_ssse3_inner(p)) {
+			return;
 		}
-		if (rounds >= 4) {
-			if (dec_loop_ssse3_inner(p, &rounds) &&
-			    dec_loop_ssse3_inner(p, &rounds) &&
-			    dec_loop_ssse3_inner(p, &rounds) &&
-			    dec_loop_ssse3_inner(p, &rounds)) {
-				continue;
-			}
-			break;
-		}
-		if (rounds >= 2) {
-			if (dec_loop_ssse3_inner(p, &rounds) &&
-			    dec_loop_ssse3_inner(p, &rounds)) {
-				continue;
-			}
-			break;
-		}
-		dec_loop_ssse3_inner(p, &rounds);
-		break;
+	}
 
-	} while (rounds > 0);
+	if ((rounds & 7) >= 4) {
+		if (!dec_loop_ssse3_inner(p) ||
+		    !dec_loop_ssse3_inner(p) ||
+		    !dec_loop_ssse3_inner(p) ||
+		    !dec_loop_ssse3_inner(p)) {
+			return;
+		}
+	}
 
-	// Adjust for any rounds that were skipped:
-	p->src.len += rounds * 16;
+	if ((rounds & 3) >= 2) {
+		if (!dec_loop_ssse3_inner(p) ||
+		    !dec_loop_ssse3_inner(p)) {
+			return;
+		}
+	}
+
+	if (rounds & 1) {
+		dec_loop_ssse3_inner(p);
+	}
 }

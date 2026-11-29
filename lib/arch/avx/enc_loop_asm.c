@@ -134,8 +134,6 @@ enc_loop_avx (struct base64_params *p)
 	// we never read beyond the end of the input buffer.
 	size_t rounds = (p->src.len - 4) / 12;
 
-	p->src.len -= rounds * 12;   // 12 bytes consumed per round
-
 	// Number of times to go through the 36x loop.
 	size_t loops = rounds / 36;
 

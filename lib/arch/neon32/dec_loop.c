@@ -64,8 +64,6 @@ dec_loop_neon32 (struct base64_params *p)
 	// reserve extra input bytes:
 	size_t rounds = p->src.len / 64;
 
-	p->src.len -= rounds * 64;	// 64 bytes consumed per round
-
 	do {
 		uint8x16x3_t dec;
 
@@ -98,7 +96,4 @@ dec_loop_neon32 (struct base64_params *p)
 		p->dst.buf += 48;
 
 	} while (--rounds > 0);
-
-	// Adjust for any rounds that were skipped.
-	p->src.len += rounds * 64;
 }

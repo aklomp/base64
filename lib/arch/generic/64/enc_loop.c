@@ -38,39 +38,32 @@ enc_loop_generic_64 (struct base64_params *p)
 	// bytes at a time, ensure that there will be at least 2 remaining
 	// bytes after the last round, so that the final read will not pass
 	// beyond the bounds of the input buffer.
-	size_t rounds = (p->src.len - 2) / 6;
+	const size_t rounds = (p->src.len - 2) / 6;
 
-	p->src.len -= rounds * 6;	// 6 bytes consumed per round
-
-	do {
-		if (rounds >= 8) {
-			enc_loop_generic_64_inner(p);
-			enc_loop_generic_64_inner(p);
-			enc_loop_generic_64_inner(p);
-			enc_loop_generic_64_inner(p);
-			enc_loop_generic_64_inner(p);
-			enc_loop_generic_64_inner(p);
-			enc_loop_generic_64_inner(p);
-			enc_loop_generic_64_inner(p);
-			rounds -= 8;
-			continue;
-		}
-		if (rounds >= 4) {
-			enc_loop_generic_64_inner(p);
-			enc_loop_generic_64_inner(p);
-			enc_loop_generic_64_inner(p);
-			enc_loop_generic_64_inner(p);
-			rounds -= 4;
-			continue;
-		}
-		if (rounds >= 2) {
-			enc_loop_generic_64_inner(p);
-			enc_loop_generic_64_inner(p);
-			rounds -= 2;
-			continue;
-		}
+	for (size_t i = rounds / 8; i > 0; i--) {
 		enc_loop_generic_64_inner(p);
-		break;
+		enc_loop_generic_64_inner(p);
+		enc_loop_generic_64_inner(p);
+		enc_loop_generic_64_inner(p);
+		enc_loop_generic_64_inner(p);
+		enc_loop_generic_64_inner(p);
+		enc_loop_generic_64_inner(p);
+		enc_loop_generic_64_inner(p);
+	}
 
-	} while (rounds > 0);
+	if ((rounds & 7) >= 4) {
+		enc_loop_generic_64_inner(p);
+		enc_loop_generic_64_inner(p);
+		enc_loop_generic_64_inner(p);
+		enc_loop_generic_64_inner(p);
+	}
+
+	if ((rounds & 3) >= 2) {
+		enc_loop_generic_64_inner(p);
+		enc_loop_generic_64_inner(p);
+	}
+
+	if (rounds & 1) {
+		enc_loop_generic_64_inner(p);
+	}
 }

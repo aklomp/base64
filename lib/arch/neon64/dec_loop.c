@@ -60,8 +60,6 @@ dec_loop_neon64 (struct base64_params *p)
 	// reserve extra input bytes.
 	size_t rounds = p->src.len / 64;
 
-	p->src.len -= rounds * 64;	// 64 bytes consumed per round
-
 	const uint8x16x4_t tbl_dec1 = load_64byte_table(dec_lut1);
 	const uint8x16x4_t tbl_dec2 = load_64byte_table(dec_lut2);
 
@@ -121,7 +119,4 @@ dec_loop_neon64 (struct base64_params *p)
 		p->dst.buf += 48;
 
 	} while (--rounds > 0);
-
-	// Adjust for any rounds that were skipped.
-	p->src.len += rounds * 64;
 }
