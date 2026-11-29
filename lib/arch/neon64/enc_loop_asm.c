@@ -86,8 +86,6 @@ enc_loop_neon64 (struct base64_params *p)
 		return;
 	}
 
-	p->src.len -= rounds * 48;	// 48 bytes consumed per round.
-
 	// Number of times to go through the 8x loop.
 	size_t loops = rounds / 8;
 

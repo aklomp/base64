@@ -40,8 +40,6 @@ enc_loop_generic_64 (struct base64_params *p)
 	// beyond the bounds of the input buffer.
 	size_t rounds = (p->src.len - 2) / 6;
 
-	p->src.len -= rounds * 6;	// 6 bytes consumed per round
-
 	do {
 		if (rounds >= 8) {
 			enc_loop_generic_64_inner(p);

@@ -25,8 +25,6 @@ enc_loop_avx512 (struct base64_params *p)
 	// beyond the bounds of the input buffer.
 	size_t rounds = (p->src.len - 24) / 48;
 
-	p->src.len -= rounds * 48;   // 48 bytes consumed per round
-
 	while (rounds > 0) {
 		if (rounds >= 8) {
 			enc_loop_avx512_inner(p);

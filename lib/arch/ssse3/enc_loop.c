@@ -30,8 +30,6 @@ enc_loop_ssse3 (struct base64_params *p)
 	// beyond the bounds of the input buffer.
 	size_t rounds = (p->src.len - 4) / 12;
 
-	p->src.len -= rounds * 12;	// 12 bytes consumed per round
-
 	do {
 		if (rounds >= 8) {
 			enc_loop_ssse3_inner(p);

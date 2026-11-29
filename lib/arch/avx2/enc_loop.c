@@ -45,8 +45,6 @@ enc_loop_avx2 (struct base64_params *p)
 	// not pass beyond the bounds of the input buffer:
 	size_t rounds = (p->src.len - 4) / 24;
 
-	p->src.len -= rounds * 24;   // 24 bytes consumed per round
-
 	// The first loop iteration requires special handling to ensure that
 	// the read, which is done at an offset, does not underflow the buffer:
 	enc_loop_avx2_inner_first(p);
