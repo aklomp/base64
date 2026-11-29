@@ -37,7 +37,6 @@ enc_loop_generic_32 (struct base64_params *p)
 	size_t rounds = (p->src.len - 1) / 3;
 
 	p->src.len -= rounds * 3;	// 3 bytes consumed per round
-	p->dst.len += rounds * 4;	// 4 bytes produced per round
 
 	do {
 		if (rounds >= 8) {

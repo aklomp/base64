@@ -26,7 +26,6 @@ enc_loop_avx512 (struct base64_params *p)
 	size_t rounds = (p->src.len - 24) / 48;
 
 	p->src.len -= rounds * 48;   // 48 bytes consumed per round
-	p->dst.len += rounds * 64;   // 64 bytes produced per round
 
 	while (rounds > 0) {
 		if (rounds >= 8) {

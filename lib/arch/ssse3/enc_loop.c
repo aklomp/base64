@@ -31,7 +31,6 @@ enc_loop_ssse3 (struct base64_params *p)
 	size_t rounds = (p->src.len - 4) / 12;
 
 	p->src.len -= rounds * 12;	// 12 bytes consumed per round
-	p->dst.len += rounds * 16;	// 16 bytes produced per round
 
 	do {
 		if (rounds >= 8) {

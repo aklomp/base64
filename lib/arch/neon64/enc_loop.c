@@ -28,7 +28,6 @@ enc_loop_neon64 (struct base64_params *p)
 	size_t rounds = p->src.len / 48;
 
 	p->src.len -= rounds * 48;	// 48 bytes consumed per round
-	p->dst.len += rounds * 64;	// 64 bytes produced per round
 
 	// Load the encoding table:
 	const uint8x16x4_t tbl_enc = load_64byte_table(base64_table_enc_6bit);
