@@ -130,7 +130,6 @@ dec_loop_ssse3 (struct base64_params *p)
 	size_t rounds = (p->src.len - 8) / 16;
 
 	p->src.len -= rounds * 16;	// 16 bytes consumed per round
-	p->dst.len += rounds * 12;	// 12 bytes produced per round
 
 	do {
 		if (rounds >= 8) {
@@ -169,5 +168,4 @@ dec_loop_ssse3 (struct base64_params *p)
 
 	// Adjust for any rounds that were skipped:
 	p->src.len += rounds * 16;
-	p->dst.len -= rounds * 12;
 }

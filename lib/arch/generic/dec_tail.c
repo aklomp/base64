@@ -25,7 +25,6 @@
 		*p.dst.buf++ = st.carry | (q >> 4);
 		st.carry = q << 4;
 		st.bytes++;
-		p.dst.len++;
 
 		// Deliberate fallthrough:
 		BASE64_FALLTHROUGH
@@ -60,7 +59,6 @@
 		*p.dst.buf++ = st.carry | (q >> 2);
 		st.carry = q << 6;
 		st.bytes++;
-		p.dst.len++;
 
 		// Deliberate fallthrough:
 		BASE64_FALLTHROUGH
@@ -80,13 +78,14 @@
 		*p.dst.buf++ = st.carry | q;
 		st.carry = 0;
 		st.bytes = 0;
-		p.dst.len++;
 	}
 }
 
 state->eof = st.eof;
 state->bytes = st.bytes;
 state->carry = st.carry;
-*outlen = p.dst.len;
+
+// Calculate the number of bytes written to the destination buffer.
+*outlen = p.dst.buf - (uint8_t *) out;
 
 return ret;
