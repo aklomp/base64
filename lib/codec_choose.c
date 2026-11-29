@@ -86,10 +86,18 @@
 
 #endif
 
-// Function declarations:
-#define BASE64_CODEC_FUNCS(arch)					\
-	extern void base64_stream_encode_ ## arch BASE64_ENC_PARAMS;	\
-	extern int  base64_stream_decode_ ## arch BASE64_DEC_PARAMS;
+// Function declarations.
+#define BASE64_CODEC_FUNCS(arch) \
+	extern void base64_stream_encode_ ## arch (struct base64_state *state,    \
+	                                           const char          *src,      \
+	                                           size_t               src_len,  \
+	                                           char                *dst,      \
+	                                           size_t              *dst_len); \
+	extern int  base64_stream_decode_ ## arch (struct base64_state *state,    \
+	                                           const char          *src,      \
+	                                           size_t               src_len,  \
+	                                           char                *dst,      \
+	                                           size_t              *dst_len); \
 
 BASE64_CODEC_FUNCS(avx512)
 BASE64_CODEC_FUNCS(avx2)

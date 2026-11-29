@@ -53,27 +53,35 @@ vqtbl1q_u8 (const uint8x16_t lut, const uint8x16_t indices)
 // uint32 codec to stay performant on smaller inputs.
 
 void
-base64_stream_encode_neon32 BASE64_ENC_PARAMS
+base64_stream_encode_neon32 (struct base64_state *state,
+                             const char          *src,
+                             size_t               src_len,
+                             char                *dst,
+                             size_t              *dst_len)
 {
 #ifdef BASE64_USE_NEON32
 	#include "../generic/enc_head.c"
-	enc_loop_neon32(&s, &slen, &o, &olen);
-	enc_loop_generic_32(&s, &slen, &o, &olen);
+	enc_loop_neon32(&p);
+	enc_loop_generic_32(&p);
 	#include "../generic/enc_tail.c"
 #else
-	base64_enc_stub(state, src, srclen, out, outlen);
+	base64_enc_stub(state, src, src_len, dst, dst_len);
 #endif
 }
 
 int
-base64_stream_decode_neon32 BASE64_DEC_PARAMS
+base64_stream_decode_neon32 (struct base64_state *state,
+                             const char          *src,
+                             size_t               src_len,
+                             char                *dst,
+                             size_t              *dst_len)
 {
 #ifdef BASE64_USE_NEON32
 	#include "../generic/dec_head.c"
-	dec_loop_neon32(&s, &slen, &o, &olen);
-	dec_loop_generic_32(&s, &slen, &o, &olen);
+	dec_loop_neon32(&p);
+	dec_loop_generic_32(&p);
 	#include "../generic/dec_tail.c"
 #else
-	return base64_dec_stub(state, src, srclen, out, outlen);
+	return base64_dec_stub(state, src, src_len, dst, dst_len);
 #endif
 }

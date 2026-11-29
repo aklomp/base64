@@ -1,11 +1,11 @@
 static BASE64_FORCE_INLINE int
-dec_loop_generic_32_inner (const uint8_t **s, uint8_t **o, size_t *rounds)
+dec_loop_generic_32_inner (struct base64_params *p, size_t *rounds)
 {
 	const uint32_t str
-		= base64_table_dec_32bit_d0[(*s)[0]]
-		| base64_table_dec_32bit_d1[(*s)[1]]
-		| base64_table_dec_32bit_d2[(*s)[2]]
-		| base64_table_dec_32bit_d3[(*s)[3]];
+		= base64_table_dec_32bit_d0[p->src.buf[0]]
+		| base64_table_dec_32bit_d1[p->src.buf[1]]
+		| base64_table_dec_32bit_d2[p->src.buf[2]]
+		| base64_table_dec_32bit_d3[p->src.buf[3]];
 
 #if BASE64_LITTLE_ENDIAN
 
@@ -20,19 +20,19 @@ dec_loop_generic_32_inner (const uint8_t **s, uint8_t **o, size_t *rounds)
 	}
 #endif
 	// Store the output:
-	memcpy(*o, &str, sizeof (str));
+	memcpy(p->dst.buf, &str, sizeof (str));
 
-	*s += 4;
-	*o += 3;
+	p->src.buf += 4;
+	p->dst.buf += 3;
 	*rounds -= 1;
 
 	return 1;
 }
 
 static inline void
-dec_loop_generic_32 (const uint8_t **s, size_t *slen, uint8_t **o, size_t *olen)
+dec_loop_generic_32 (struct base64_params *p)
 {
-	if (*slen < 8) {
+	if (p->src.len < 8) {
 		return;
 	}
 
@@ -40,47 +40,45 @@ dec_loop_generic_32 (const uint8_t **s, size_t *slen, uint8_t **o, size_t *olen)
 	// written after the output, ensure that there will be at least 4 bytes
 	// of input data left to cover the gap. (Two data bytes and up to two
 	// end-of-string markers.)
-	size_t rounds = (*slen - 4) / 4;
+	size_t rounds = (p->src.len - 4) / 4;
 
-	*slen -= rounds * 4;	// 4 bytes consumed per round
-	*olen += rounds * 3;	// 3 bytes produced per round
+	p->src.len -= rounds * 4;	// 4 bytes consumed per round
 
 	do {
 		if (rounds >= 8) {
-			if (dec_loop_generic_32_inner(s, o, &rounds) &&
-			    dec_loop_generic_32_inner(s, o, &rounds) &&
-			    dec_loop_generic_32_inner(s, o, &rounds) &&
-			    dec_loop_generic_32_inner(s, o, &rounds) &&
-			    dec_loop_generic_32_inner(s, o, &rounds) &&
-			    dec_loop_generic_32_inner(s, o, &rounds) &&
-			    dec_loop_generic_32_inner(s, o, &rounds) &&
-			    dec_loop_generic_32_inner(s, o, &rounds)) {
+			if (dec_loop_generic_32_inner(p, &rounds) &&
+			    dec_loop_generic_32_inner(p, &rounds) &&
+			    dec_loop_generic_32_inner(p, &rounds) &&
+			    dec_loop_generic_32_inner(p, &rounds) &&
+			    dec_loop_generic_32_inner(p, &rounds) &&
+			    dec_loop_generic_32_inner(p, &rounds) &&
+			    dec_loop_generic_32_inner(p, &rounds) &&
+			    dec_loop_generic_32_inner(p, &rounds)) {
 				continue;
 			}
 			break;
 		}
 		if (rounds >= 4) {
-			if (dec_loop_generic_32_inner(s, o, &rounds) &&
-			    dec_loop_generic_32_inner(s, o, &rounds) &&
-			    dec_loop_generic_32_inner(s, o, &rounds) &&
-			    dec_loop_generic_32_inner(s, o, &rounds)) {
+			if (dec_loop_generic_32_inner(p, &rounds) &&
+			    dec_loop_generic_32_inner(p, &rounds) &&
+			    dec_loop_generic_32_inner(p, &rounds) &&
+			    dec_loop_generic_32_inner(p, &rounds)) {
 				continue;
 			}
 			break;
 		}
 		if (rounds >= 2) {
-			if (dec_loop_generic_32_inner(s, o, &rounds) &&
-			    dec_loop_generic_32_inner(s, o, &rounds)) {
+			if (dec_loop_generic_32_inner(p, &rounds) &&
+			    dec_loop_generic_32_inner(p, &rounds)) {
 				continue;
 			}
 			break;
 		}
-		dec_loop_generic_32_inner(s, o, &rounds);
+		dec_loop_generic_32_inner(p, &rounds);
 		break;
 
 	} while (rounds > 0);
 
-	// Adjust for any rounds that were skipped:
-	*slen += rounds * 4;
-	*olen -= rounds * 3;
+	// Adjust for any rounds that were skipped.
+	p->src.len += rounds * 4;
 }

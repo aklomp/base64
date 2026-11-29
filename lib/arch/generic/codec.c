@@ -19,23 +19,31 @@
 #endif
 
 void
-base64_stream_encode_plain BASE64_ENC_PARAMS
+base64_stream_encode_plain (struct base64_state *state,
+                            const char          *src,
+                            size_t               src_len,
+                            char                *dst,
+                            size_t              *dst_len)
 {
 	#include "enc_head.c"
 #if BASE64_WORDSIZE == 32
-	enc_loop_generic_32(&s, &slen, &o, &olen);
+	enc_loop_generic_32(&p);
 #elif BASE64_WORDSIZE == 64
-	enc_loop_generic_64(&s, &slen, &o, &olen);
+	enc_loop_generic_64(&p);
 #endif
 	#include "enc_tail.c"
 }
 
 int
-base64_stream_decode_plain BASE64_DEC_PARAMS
+base64_stream_decode_plain (struct base64_state *state,
+                            const char          *src,
+                            size_t               src_len,
+                            char                *dst,
+                            size_t              *dst_len)
 {
 	#include "dec_head.c"
 #if BASE64_WORDSIZE >= 32
-	dec_loop_generic_32(&s, &slen, &o, &olen);
+	dec_loop_generic_32(&p);
 #endif
 	#include "dec_tail.c"
 }

@@ -52,28 +52,27 @@ dec_loop_neon32_lane (uint8x16_t *lane)
 	return vandq_u8(lo, hi);
 }
 
-static inline void
-dec_loop_neon32 (const uint8_t **s, size_t *slen, uint8_t **o, size_t *olen)
+static BASE64_FORCE_INLINE void
+dec_loop_neon32 (struct base64_params *p)
 {
-	if (*slen < 64) {
+	if (p->src.len < 64) {
 		return;
 	}
 
 	// Process blocks of 64 bytes per round. Unlike the SSE codecs, no
 	// extra trailing zero bytes are written, so it is not necessary to
 	// reserve extra input bytes:
-	size_t rounds = *slen / 64;
+	size_t rounds = p->src.len / 64;
 
-	*slen -= rounds * 64;	// 64 bytes consumed per round
-	*olen += rounds * 48;	// 48 bytes produced per round
+	p->src.len -= rounds * 64;	// 64 bytes consumed per round
 
 	do {
 		uint8x16x3_t dec;
 
-		// Load 64 bytes and deinterleave:
-		uint8x16x4_t str = vld4q_u8(*s);
+		// Load 64 bytes and deinterleave.
+		uint8x16x4_t str = vld4q_u8(p->src.buf);
 
-		// Decode each lane, collect a mask of invalid inputs:
+		// Decode each lane, collect a mask of invalid inputs.
 		const uint8x16_t classified
 			= dec_loop_neon32_lane(&str.val[0])
 			| dec_loop_neon32_lane(&str.val[1])
@@ -82,25 +81,24 @@ dec_loop_neon32 (const uint8_t **s, size_t *slen, uint8_t **o, size_t *olen)
 
 		// Check for invalid input: if any of the delta values are
 		// zero, fall back on bytewise code to do error checking and
-		// reporting:
+		// reporting.
 		if (is_nonzero(classified)) {
 			break;
 		}
 
-		// Compress four bytes into three:
+		// Compress four bytes into three.
 		dec.val[0] = vorrq_u8(vshlq_n_u8(str.val[0], 2), vshrq_n_u8(str.val[1], 4));
 		dec.val[1] = vorrq_u8(vshlq_n_u8(str.val[1], 4), vshrq_n_u8(str.val[2], 2));
 		dec.val[2] = vorrq_u8(vshlq_n_u8(str.val[2], 6), str.val[3]);
 
-		// Interleave and store decoded result:
-		vst3q_u8(*o, dec);
+		// Interleave and store decoded result.
+		vst3q_u8(p->dst.buf, dec);
 
-		*s += 64;
-		*o += 48;
+		p->src.buf += 64;
+		p->dst.buf += 48;
 
 	} while (--rounds > 0);
 
-	// Adjust for any rounds that were skipped:
-	*slen += rounds * 64;
-	*olen -= rounds * 48;
+	// Adjust for any rounds that were skipped.
+	p->src.len += rounds * 64;
 }

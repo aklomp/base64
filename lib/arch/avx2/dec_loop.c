@@ -1,5 +1,5 @@
 static BASE64_FORCE_INLINE int
-dec_loop_avx2_inner (const uint8_t **s, uint8_t **o, size_t *rounds)
+dec_loop_avx2_inner (struct base64_params *p, size_t *rounds)
 {
 	const __m256i lut_lo = _mm256_setr_epi8(
 		0x15, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11,
@@ -21,8 +21,8 @@ dec_loop_avx2_inner (const uint8_t **s, uint8_t **o, size_t *rounds)
 
 	const __m256i mask_2F = _mm256_set1_epi8(0x2F);
 
-	// Load input:
-	__m256i str = _mm256_loadu_si256((__m256i *) *s);
+	// Load input.
+	__m256i str = _mm256_loadu_si256((__m256i *) p->src.buf);
 
 	// See the SSSE3 decoder for an explanation of the algorithm.
 	const __m256i hi_nibbles = _mm256_and_si256(_mm256_srli_epi32(str, 4), mask_2F);
@@ -44,19 +44,19 @@ dec_loop_avx2_inner (const uint8_t **s, uint8_t **o, size_t *rounds)
 	str = dec_reshuffle(str);
 
 	// Store the output:
-	_mm256_storeu_si256((__m256i *) *o, str);
+	_mm256_storeu_si256((__m256i *) p->dst.buf, str);
 
-	*s += 32;
-	*o += 24;
+	p->src.buf += 32;
+	p->dst.buf += 24;
 	*rounds -= 1;
 
 	return 1;
 }
 
-static inline void
-dec_loop_avx2 (const uint8_t **s, size_t *slen, uint8_t **o, size_t *olen)
+static BASE64_FORCE_INLINE void
+dec_loop_avx2 (struct base64_params *p)
 {
-	if (*slen < 45) {
+	if (p->src.len < 45) {
 		return;
 	}
 
@@ -64,47 +64,45 @@ dec_loop_avx2 (const uint8_t **s, size_t *slen, uint8_t **o, size_t *olen)
 	// written after the output, ensure that there will be at least 13
 	// bytes of input data left to cover the gap. (11 data bytes and up to
 	// two end-of-string markers.)
-	size_t rounds = (*slen - 13) / 32;
+	size_t rounds = (p->src.len - 13) / 32;
 
-	*slen -= rounds * 32;	// 32 bytes consumed per round
-	*olen += rounds * 24;	// 24 bytes produced per round
+	p->src.len -= rounds * 32;	// 32 bytes consumed per round
 
 	do {
 		if (rounds >= 8) {
-			if (dec_loop_avx2_inner(s, o, &rounds) &&
-			    dec_loop_avx2_inner(s, o, &rounds) &&
-			    dec_loop_avx2_inner(s, o, &rounds) &&
-			    dec_loop_avx2_inner(s, o, &rounds) &&
-			    dec_loop_avx2_inner(s, o, &rounds) &&
-			    dec_loop_avx2_inner(s, o, &rounds) &&
-			    dec_loop_avx2_inner(s, o, &rounds) &&
-			    dec_loop_avx2_inner(s, o, &rounds)) {
+			if (dec_loop_avx2_inner(p, &rounds) &&
+			    dec_loop_avx2_inner(p, &rounds) &&
+			    dec_loop_avx2_inner(p, &rounds) &&
+			    dec_loop_avx2_inner(p, &rounds) &&
+			    dec_loop_avx2_inner(p, &rounds) &&
+			    dec_loop_avx2_inner(p, &rounds) &&
+			    dec_loop_avx2_inner(p, &rounds) &&
+			    dec_loop_avx2_inner(p, &rounds)) {
 				continue;
 			}
 			break;
 		}
 		if (rounds >= 4) {
-			if (dec_loop_avx2_inner(s, o, &rounds) &&
-			    dec_loop_avx2_inner(s, o, &rounds) &&
-			    dec_loop_avx2_inner(s, o, &rounds) &&
-			    dec_loop_avx2_inner(s, o, &rounds)) {
+			if (dec_loop_avx2_inner(p, &rounds) &&
+			    dec_loop_avx2_inner(p, &rounds) &&
+			    dec_loop_avx2_inner(p, &rounds) &&
+			    dec_loop_avx2_inner(p, &rounds)) {
 				continue;
 			}
 			break;
 		}
 		if (rounds >= 2) {
-			if (dec_loop_avx2_inner(s, o, &rounds) &&
-			    dec_loop_avx2_inner(s, o, &rounds)) {
+			if (dec_loop_avx2_inner(p, &rounds) &&
+			    dec_loop_avx2_inner(p, &rounds)) {
 				continue;
 			}
 			break;
 		}
-		dec_loop_avx2_inner(s, o, &rounds);
+		dec_loop_avx2_inner(p, &rounds);
 		break;
 
 	} while (rounds > 0);
 
-	// Adjust for any rounds that were skipped:
-	*slen += rounds * 32;
-	*olen -= rounds * 24;
+	// Adjust for any rounds that were skipped.
+	p->src.len += rounds * 32;
 }

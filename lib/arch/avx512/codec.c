@@ -19,26 +19,34 @@
 #endif	// HAVE_AVX512
 
 void
-base64_stream_encode_avx512 BASE64_ENC_PARAMS
+base64_stream_encode_avx512 (struct base64_state *state,
+                             const char          *src,
+                             size_t               src_len,
+                             char                *dst,
+                             size_t              *dst_len)
 {
 #if HAVE_AVX512
 	#include "../generic/enc_head.c"
-	enc_loop_avx512(&s, &slen, &o, &olen);
+	enc_loop_avx512(&p);
 	#include "../generic/enc_tail.c"
 #else
-	base64_enc_stub(state, src, srclen, out, outlen);
+	base64_enc_stub(state, src, src_len, dst, dst_len);
 #endif
 }
 
 // Reuse AVX2 decoding. Not supporting AVX512 at present
 int
-base64_stream_decode_avx512 BASE64_DEC_PARAMS
+base64_stream_decode_avx512 (struct base64_state *state,
+                             const char          *src,
+                             size_t               src_len,
+                             char                *dst,
+                             size_t              *dst_len)
 {
 #if HAVE_AVX512
 	#include "../generic/dec_head.c"
-	dec_loop_avx2(&s, &slen, &o, &olen);
+	dec_loop_avx2(&p);
 	#include "../generic/dec_tail.c"
 #else
-	return base64_dec_stub(state, src, srclen, out, outlen);
+	return base64_dec_stub(state, src, src_len, dst, dst_len);
 #endif
 }

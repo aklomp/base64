@@ -77,17 +77,16 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Woverlength-strings"
 
-static inline void
-enc_loop_neon64 (const uint8_t **s, size_t *slen, uint8_t **o, size_t *olen)
+static BASE64_FORCE_INLINE void
+enc_loop_neon64 (struct base64_params *p)
 {
-	size_t rounds = *slen / 48;
+	size_t rounds = p->src.len / 48;
 
 	if (rounds == 0) {
 		return;
 	}
 
-	*slen -= rounds * 48;	// 48 bytes consumed per round.
-	*olen += rounds * 64;	// 64 bytes produced per round.
+	p->src.len -= rounds * 48;	// 48 bytes consumed per round.
 
 	// Number of times to go through the 8x loop.
 	size_t loops = rounds / 8;
@@ -145,8 +144,8 @@ enc_loop_neon64 (const uint8_t **s, size_t *slen, uint8_t **o, size_t *olen)
 
 		// Outputs (modified).
 		: [loops] "+r"  (loops),
-		  [src]   "+r"  (*s),
-		  [dst]   "+r"  (*o),
+		  [src]   "+r"  (p->src.buf),
+		  [dst]   "+r"  (p->dst.buf),
 		  [t0]    "=&w" (tmp0),
 		  [t1]    "=&w" (tmp1),
 		  [t2]    "=&w" (tmp2),
