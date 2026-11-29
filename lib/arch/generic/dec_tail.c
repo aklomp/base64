@@ -86,6 +86,6 @@ state->bytes = st.bytes;
 state->carry = st.carry;
 
 // Calculate the number of bytes written to the destination buffer.
-*outlen = p.dst.buf - (uint8_t *) out;
+*dst_len = p.dst.buf - (uint8_t *) dst;
 
 return ret;

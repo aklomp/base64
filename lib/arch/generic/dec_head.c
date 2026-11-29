@@ -5,8 +5,8 @@ uint8_t q;
 struct base64_params p = {
 	.state  = state,
 	.src.buf = (const uint8_t *) src,
-	.src.len = srclen,
-	.dst.buf = (uint8_t *) out,
+	.src.len = src_len,
+	.dst.buf = (uint8_t *) dst,
 };
 
 struct base64_state st;
@@ -16,7 +16,7 @@ st.carry = state->carry;
 
 // If we previously saw an EOF or an invalid character, bail out:
 if (st.eof) {
-	*outlen = 0;
+	*dst_len = 0;
 	ret = 0;
 	// If there was a trailing '=' to check, check it:
 	if (p.src.len && (st.eof == BASE64_AEOF)) {

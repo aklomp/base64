@@ -84,7 +84,11 @@ base64_stream_encode_neon64 (struct base64_state *state,
 }
 
 int
-base64_stream_decode_neon64 BASE64_DEC_PARAMS
+base64_stream_decode_neon64 (struct base64_state *state,
+                             const char          *src,
+                             size_t               src_len,
+                             char                *dst,
+                             size_t              *dst_len)
 {
 #if HAVE_NEON64
 	#include "../generic/dec_head.c"
@@ -92,6 +96,6 @@ base64_stream_decode_neon64 BASE64_DEC_PARAMS
 	dec_loop_generic_32(&p);
 	#include "../generic/dec_tail.c"
 #else
-	return base64_dec_stub(state, src, srclen, out, outlen);
+	return base64_dec_stub(state, src, src_len, dst, dst_len);
 #endif
 }

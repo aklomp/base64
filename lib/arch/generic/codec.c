@@ -35,7 +35,11 @@ base64_stream_encode_plain (struct base64_state *state,
 }
 
 int
-base64_stream_decode_plain BASE64_DEC_PARAMS
+base64_stream_decode_plain (struct base64_state *state,
+                            const char          *src,
+                            size_t               src_len,
+                            char                *dst,
+                            size_t              *dst_len)
 {
 	#include "dec_head.c"
 #if BASE64_WORDSIZE >= 32
