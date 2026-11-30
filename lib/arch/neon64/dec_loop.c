@@ -51,8 +51,8 @@ static const uint8_t dec_lut2[] = {
 static BASE64_FORCE_INLINE int
 dec_loop_neon64_inner (struct base64_params *p)
 {
-	const uint8x16x4_t tbl_dec1 = load_64byte_table(dec_lut1);
-	const uint8x16x4_t tbl_dec2 = load_64byte_table(dec_lut2);
+	const uint8x16x4_t tbl_dec1 = vld1q_u8_x4(dec_lut1);
+	const uint8x16x4_t tbl_dec2 = vld1q_u8_x4(dec_lut2);
 
 	const uint8x16_t offset = vdupq_n_u8(63U);
 	uint8x16x4_t dec1, dec2;
