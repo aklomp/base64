@@ -19,7 +19,7 @@
 #endif
 
 #include "../generic/32/dec_loop.c"
-#include "../generic/64/enc_loop.c"
+#include "../generic/32/enc_loop.c"
 #include "dec_loop.c"
 
 #ifdef BASE64_NEON64_USE_ASM
@@ -40,7 +40,7 @@ base64_stream_encode_neon64 (struct base64_state *state,
 {
 #if HAVE_NEON64
 	stream_enc(state, src, src_len, dst, dst_len,
-	           enc_loop_neon64, enc_loop_generic_64);
+	           enc_loop_neon64, enc_loop_generic_32);
 #else
 	stream_enc_stub(state, src, src_len, dst, dst_len);
 #endif
