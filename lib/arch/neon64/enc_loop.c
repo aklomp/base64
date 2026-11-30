@@ -28,7 +28,7 @@ enc_loop_neon64 (struct base64_params *p)
 	const size_t rounds = p->src.len / 48;
 
 	// Load the encoding table.
-	const uint8x16x4_t tbl_enc = load_64byte_table(base64_table_enc_6bit);
+	const uint8x16x4_t tbl_enc = vld1q_u8_x4(base64_table_enc_6bit);
 
 	for (size_t i = rounds / 8; i > 0; i--) {
 		enc_loop_neon64_inner(p, tbl_enc);

@@ -48,6 +48,68 @@ static const uint8_t dec_lut2[] = {
 // to the valid [0..63] range and all invalid characters will be mapped to
 // values greater than 63.
 
+static BASE64_FORCE_INLINE int
+dec_loop_neon64_inner (struct base64_params *p)
+{
+	const uint8x16x4_t tbl_dec1 = vld1q_u8_x4(dec_lut1);
+	const uint8x16x4_t tbl_dec2 = vld1q_u8_x4(dec_lut2);
+
+	const uint8x16_t offset = vdupq_n_u8(63U);
+	uint8x16x4_t dec1, dec2;
+	uint8x16x3_t dec;
+
+	// Load 64 bytes and deinterleave.
+	uint8x16x4_t str = vld4q_u8((uint8_t *) p->src.buf);
+
+	// Get indices for the second LUT.
+	dec2.val[0] = vqsubq_u8(str.val[0], offset);
+	dec2.val[1] = vqsubq_u8(str.val[1], offset);
+	dec2.val[2] = vqsubq_u8(str.val[2], offset);
+	dec2.val[3] = vqsubq_u8(str.val[3], offset);
+
+	// Get values from the first LUT.
+	dec1.val[0] = vqtbl4q_u8(tbl_dec1, str.val[0]);
+	dec1.val[1] = vqtbl4q_u8(tbl_dec1, str.val[1]);
+	dec1.val[2] = vqtbl4q_u8(tbl_dec1, str.val[2]);
+	dec1.val[3] = vqtbl4q_u8(tbl_dec1, str.val[3]);
+
+	// Get values from the second LUT.
+	dec2.val[0] = vqtbx4q_u8(dec2.val[0], tbl_dec2, dec2.val[0]);
+	dec2.val[1] = vqtbx4q_u8(dec2.val[1], tbl_dec2, dec2.val[1]);
+	dec2.val[2] = vqtbx4q_u8(dec2.val[2], tbl_dec2, dec2.val[2]);
+	dec2.val[3] = vqtbx4q_u8(dec2.val[3], tbl_dec2, dec2.val[3]);
+
+	// Get final values.
+	str.val[0] = vorrq_u8(dec1.val[0], dec2.val[0]);
+	str.val[1] = vorrq_u8(dec1.val[1], dec2.val[1]);
+	str.val[2] = vorrq_u8(dec1.val[2], dec2.val[2]);
+	str.val[3] = vorrq_u8(dec1.val[3], dec2.val[3]);
+
+	// Check for invalid input, any value larger than 63.
+	const uint8x16_t classified = vorrq_u8(
+		vorrq_u8(vcgtq_u8(str.val[0], vdupq_n_u8(63)), vcgtq_u8(str.val[1], vdupq_n_u8(63))),
+		vorrq_u8(vcgtq_u8(str.val[2], vdupq_n_u8(63)), vcgtq_u8(str.val[3], vdupq_n_u8(63)))
+	);
+
+	// Check that all bits are zero.
+	if (vmaxvq_u8(classified) != 0U) {
+		return 0;
+	}
+
+	// Compress four bytes into three.
+	dec.val[0] = vorrq_u8(vshlq_n_u8(str.val[0], 2), vshrq_n_u8(str.val[1], 4));
+	dec.val[1] = vorrq_u8(vshlq_n_u8(str.val[1], 4), vshrq_n_u8(str.val[2], 2));
+	dec.val[2] = vorrq_u8(vshlq_n_u8(str.val[2], 6), str.val[3]);
+
+	// Interleave and store the decoded result.
+	vst3q_u8((uint8_t *) p->dst.buf, dec);
+
+	p->src.buf += 64;
+	p->dst.buf += 48;
+
+	return 1;
+}
+
 static BASE64_FORCE_INLINE void
 dec_loop_neon64 (struct base64_params *p)
 {
@@ -58,65 +120,38 @@ dec_loop_neon64 (struct base64_params *p)
 	// Process blocks of 64 bytes per round. Unlike the SSE codecs, no
 	// extra trailing zero bytes are written, so it is not necessary to
 	// reserve extra input bytes.
-	size_t rounds = p->src.len / 64;
+	const size_t rounds = p->src.len / 64;
 
-	const uint8x16x4_t tbl_dec1 = load_64byte_table(dec_lut1);
-	const uint8x16x4_t tbl_dec2 = load_64byte_table(dec_lut2);
-
-	do {
-		const uint8x16_t offset = vdupq_n_u8(63U);
-		uint8x16x4_t dec1, dec2;
-		uint8x16x3_t dec;
-
-		// Load 64 bytes and deinterleave.
-		uint8x16x4_t str = vld4q_u8((uint8_t *) p->src.buf);
-
-		// Get indices for second LUT.
-		dec2.val[0] = vqsubq_u8(str.val[0], offset);
-		dec2.val[1] = vqsubq_u8(str.val[1], offset);
-		dec2.val[2] = vqsubq_u8(str.val[2], offset);
-		dec2.val[3] = vqsubq_u8(str.val[3], offset);
-
-		// Get values from first LUT.
-		dec1.val[0] = vqtbl4q_u8(tbl_dec1, str.val[0]);
-		dec1.val[1] = vqtbl4q_u8(tbl_dec1, str.val[1]);
-		dec1.val[2] = vqtbl4q_u8(tbl_dec1, str.val[2]);
-		dec1.val[3] = vqtbl4q_u8(tbl_dec1, str.val[3]);
-
-		// Get values from second LUT.
-		dec2.val[0] = vqtbx4q_u8(dec2.val[0], tbl_dec2, dec2.val[0]);
-		dec2.val[1] = vqtbx4q_u8(dec2.val[1], tbl_dec2, dec2.val[1]);
-		dec2.val[2] = vqtbx4q_u8(dec2.val[2], tbl_dec2, dec2.val[2]);
-		dec2.val[3] = vqtbx4q_u8(dec2.val[3], tbl_dec2, dec2.val[3]);
-
-		// Get final values.
-		str.val[0] = vorrq_u8(dec1.val[0], dec2.val[0]);
-		str.val[1] = vorrq_u8(dec1.val[1], dec2.val[1]);
-		str.val[2] = vorrq_u8(dec1.val[2], dec2.val[2]);
-		str.val[3] = vorrq_u8(dec1.val[3], dec2.val[3]);
-
-		// Check for invalid input, any value larger than 63.
-		const uint8x16_t classified
-			= vorrq_u8(
-				vorrq_u8(vcgtq_u8(str.val[0], vdupq_n_u8(63)), vcgtq_u8(str.val[1], vdupq_n_u8(63))),
-				vorrq_u8(vcgtq_u8(str.val[2], vdupq_n_u8(63)), vcgtq_u8(str.val[3], vdupq_n_u8(63)))
-			);
-
-		// Check that all bits are zero.
-		if (vmaxvq_u8(classified) != 0U) {
-			break;
+	for (size_t i = rounds / 8; i > 0; i--) {
+		if (!dec_loop_neon64_inner(p) ||
+		    !dec_loop_neon64_inner(p) ||
+		    !dec_loop_neon64_inner(p) ||
+		    !dec_loop_neon64_inner(p) ||
+		    !dec_loop_neon64_inner(p) ||
+		    !dec_loop_neon64_inner(p) ||
+		    !dec_loop_neon64_inner(p) ||
+		    !dec_loop_neon64_inner(p)) {
+			return;
 		}
+	}
 
-		// Compress four bytes into three.
-		dec.val[0] = vorrq_u8(vshlq_n_u8(str.val[0], 2), vshrq_n_u8(str.val[1], 4));
-		dec.val[1] = vorrq_u8(vshlq_n_u8(str.val[1], 4), vshrq_n_u8(str.val[2], 2));
-		dec.val[2] = vorrq_u8(vshlq_n_u8(str.val[2], 6), str.val[3]);
+	if ((rounds & 7) >= 4) {
+		if (!dec_loop_neon64_inner(p) ||
+		    !dec_loop_neon64_inner(p) ||
+		    !dec_loop_neon64_inner(p) ||
+		    !dec_loop_neon64_inner(p)) {
+			return;
+		}
+	}
 
-		// Interleave and store the decoded result.
-		vst3q_u8((uint8_t *) p->dst.buf, dec);
+	if ((rounds & 3) >= 2) {
+		if (!dec_loop_neon64_inner(p) ||
+		    !dec_loop_neon64_inner(p)) {
+			return;
+		}
+	}
 
-		p->src.buf += 64;
-		p->dst.buf += 48;
-
-	} while (--rounds > 0);
+	if (rounds & 1) {
+		dec_loop_neon64_inner(p);
+	}
 }
