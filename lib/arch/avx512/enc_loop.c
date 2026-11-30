@@ -20,10 +20,10 @@ enc_loop_avx512 (struct base64_params *p)
 	}
 
 	// Process blocks of 48 bytes at a time. Because blocks are loaded 64
-	// bytes at a time, ensure that there will be at least 24 remaining
+	// bytes at a time, ensure that there will be at least 16 remaining
 	// bytes after the last round, so that the final read will not pass
 	// beyond the bounds of the input buffer.
-	const size_t rounds = (p->src.len - 24) / 48;
+	const size_t rounds = (p->src.len - 16) / 48;
 
 	for (size_t i = rounds / 8; i > 0; i--) {
 		enc_loop_avx512_inner(p);
