@@ -41,7 +41,7 @@ dec_loop_generic_32 (struct base64_params *p)
 	// written after the output, ensure that there will be at least 4 bytes
 	// of input data left to cover the gap. (Two data bytes and up to two
 	// end-of-string markers.)
-	size_t rounds = (p->src.len - 4) / 4;
+	const size_t rounds = (p->src.len - 4) / 4;
 
 	for (size_t i = rounds / 8; i > 0; i--) {
 		if (!dec_loop_generic_32_inner(p) ||

@@ -126,7 +126,7 @@ dec_loop_ssse3 (struct base64_params *p)
 	// written after the output, ensure that there will be at least 8 bytes
 	// of input data left to cover the gap. (6 data bytes and up to two
 	// end-of-string markers.)
-	size_t rounds = (p->src.len - 8) / 16;
+	const size_t rounds = (p->src.len - 8) / 16;
 
 	for (size_t i = rounds / 8; i > 0; i--) {
 		if (!dec_loop_ssse3_inner(p) ||
