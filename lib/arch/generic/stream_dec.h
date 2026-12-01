@@ -15,9 +15,14 @@ handle_byte_2 (struct base64_params *p,
 		return 0;
 
 	case 254:
-		// The input character is the padding character. Set the
-		// "almost EOF" flag to signal that the fourth byte in the quad
-		// must be the padding character.
+		// The input character is the padding character. This character
+		// can be invalid if a state flag forbids it.
+		if (st->flags & BASE64_FLAG_DEC_FORBID_PADDING) {
+			return 0;
+		}
+
+		// Set the "almost EOF" flag to signal that the fourth byte in
+		// the quad must be the padding character.
 		st->flags |= BASE64_FLAG_ALMOST_EOF;
 		break;
 
@@ -60,9 +65,14 @@ handle_byte_3 (struct base64_params *p,
 		return 0;
 
 	case 254:
-		// The input character is the padding character. When the
-		// padding character appears in the last byte, it always
-		// signals EOF.
+		// The input character is the padding character. This character
+		// can be invalid if a state flag forbids it.
+		if (st->flags & BASE64_FLAG_DEC_FORBID_PADDING) {
+			return 0;
+		}
+
+		// When the padding character appears in the last byte, it
+		// always signals EOF.
 		st->flags |= BASE64_FLAG_EOF;
 		break;
 
