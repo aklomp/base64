@@ -15,10 +15,15 @@ handle_byte_2 (struct base64_params *p,
 		return 0;
 
 	case 254:
-		// The input character is the padding character. Set the
-		// "almost EOF" flag to signal that the fourth byte in the quad
-		// must be the padding character.
-		st->eof = BASE64_AEOF;
+		// The input character is the padding character. This character
+		// can be invalid if a state flag forbids it.
+		if (st->flags & BASE64_FLAG_DEC_FORBID_PADDING) {
+			return 0;
+		}
+
+		// Set the "almost EOF" flag to signal that the fourth byte in
+		// the quad must be the padding character.
+		st->flags |= BASE64_FLAG_ALMOST_EOF;
 		break;
 
 	default:
@@ -49,7 +54,7 @@ handle_byte_3 (struct base64_params *p,
 
 	// If the "almost EOF" flag is set, this input character *must* be the
 	// padding character.
-	if (q != 254 && st->eof == BASE64_AEOF) {
+	if (q != 254 && st->flags & BASE64_FLAG_ALMOST_EOF) {
 		return 0;
 	}
 
@@ -60,10 +65,15 @@ handle_byte_3 (struct base64_params *p,
 		return 0;
 
 	case 254:
-		// The input character is the padding character. When the
-		// padding character appears in the last byte, it always
-		// signals EOF.
-		st->eof = BASE64_EOF;
+		// The input character is the padding character. This character
+		// can be invalid if a state flag forbids it.
+		if (st->flags & BASE64_FLAG_DEC_FORBID_PADDING) {
+			return 0;
+		}
+
+		// When the padding character appears in the last byte, it
+		// always signals EOF.
+		st->flags |= BASE64_FLAG_EOF;
 		break;
 
 	default:
@@ -90,9 +100,9 @@ handle_byte_3 (struct base64_params *p,
 // full performance. The generated fully inlined function is specialized for a
 // certain architecture.
 // This function returns 0/false when a decoding error is encountered, and
-// 1/true when no decoding error has occurred. If the `eof` member in the state
-// structure is set to BASE64_EOF, the terminating stream padding has been
-// encountered and the stream is considered finished.
+// 1/true when no decoding error has occurred. If the EOF flag is set, the
+// terminating stream padding has been encountered and the stream is considered
+// finished.
 static BASE64_FORCE_INLINE int
 stream_dec (struct base64_state *state,
             const char          *src,
@@ -121,14 +131,11 @@ stream_dec (struct base64_state *state,
 		.dst.buf = (uint8_t *) dst,
 	};
 
-	// Also make local copies of some state structure members.
-	struct base64_state st;
-	st.eof = state->eof;
-	st.bytes = state->bytes;
-	st.carry = state->carry;
+	// Also make a local copy of the state structure.
+	struct base64_state st = *state;
 
 	// Return false if EOF has been reached and new bytes are incoming.
-	if (st.eof == BASE64_EOF && p.src.len > 0) {
+	if (st.flags & BASE64_FLAG_EOF && p.src.len > 0) {
 		*dst_len = 0;
 		return 0;
 	}
@@ -256,19 +263,20 @@ stream_dec (struct base64_state *state,
 
 			// Yield with false if the stream reached EOF but more
 			// data is pending.
-			if (st.eof == BASE64_EOF && p.src.len > 0) {
+			if (st.flags & BASE64_FLAG_EOF && p.src.len > 0) {
 				break;
 			}
 		}
 	}
 
-	// Update the state variables with the temporaries.
-	state->bytes = st.bytes;
-	state->carry = st.carry;
+	// Update the state structure with the temporary copy.
+	*state = st;
 
 	// If this function returns 0/false to signal a decoding error, it
 	// always means that the stream is considered invalid from here on.
-	state->eof = (ret) ? st.eof : BASE64_EOF;
+	if (!ret) {
+		state->flags |= BASE64_FLAG_EOF;
+	}
 
 	// Calculate the number of bytes written to the destination buffer.
 	*dst_len = p.dst.buf - (uint8_t *) dst;

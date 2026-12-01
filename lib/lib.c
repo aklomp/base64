@@ -17,14 +17,15 @@ static struct codec codec = { NULL, NULL };
 void
 base64_stream_encode_init (struct base64_state *state, int flags)
 {
-	// If any of the codec flags are set, redo choice:
-	if (codec.enc == NULL || flags & 0xFFFF) {
+	// If any of the arch force flags are set, redo the choice.
+	if (codec.enc == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
 		codec_choose(&codec, flags);
 	}
-	state->eof = 0;
+
+	// The user can only set public flags, not internal ones.
+	state->flags = flags & BASE64_FLAGS_ARCH_MASK;
 	state->bytes = 0;
 	state->carry = 0;
-	state->flags = flags;
 }
 
 void
@@ -67,14 +68,15 @@ base64_stream_encode_final
 void
 base64_stream_decode_init (struct base64_state *state, int flags)
 {
-	// If any of the codec flags are set, redo choice:
-	if (codec.dec == NULL || flags & 0xFFFF) {
+	// If any of the arch force flags are set, redo the choice.
+	if (codec.dec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
 		codec_choose(&codec, flags);
 	}
-	state->eof = 0;
+
+	// The user can only set public flags, not internal ones.
+	state->flags = flags & BASE64_FLAGS_ARCH_MASK;
 	state->bytes = 0;
 	state->carry = 0;
-	state->flags = flags;
 }
 
 int

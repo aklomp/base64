@@ -1,5 +1,20 @@
 #include "../include/libbase64.h"
 
+// Internal flag definitions. These flags are set inside the `flags' member of
+// the state structure, and are defined to not conflict with the public
+// architecture force flags.
+
+// Almost end-of-file: a padding character has been seen in byte 3 of an input
+// quad, so byte 4 must also be a padding character.
+#define BASE64_FLAG_ALMOST_EOF		(1 << 9)
+
+// End-of-file: the end of the stream has been reached or invalid input has
+// been encountered.
+#define BASE64_FLAG_EOF			(1 << 10)
+
+// Treat the occurrence of any padding characters as an error during decoding.
+#define BASE64_FLAG_DEC_FORBID_PADDING	(1 << 11)
+
 // Internal structure to group the parameters needed by encoding and decoding
 // (codec) functions.
 struct base64_params {
