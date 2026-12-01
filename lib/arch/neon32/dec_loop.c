@@ -74,9 +74,9 @@ dec_loop_neon32_inner (struct base64_params *p)
 	}
 
 	// Compress four bytes into three.
-	dec.val[0] = vorrq_u8(vshlq_n_u8(str.val[0], 2), vshrq_n_u8(str.val[1], 4));
-	dec.val[1] = vorrq_u8(vshlq_n_u8(str.val[1], 4), vshrq_n_u8(str.val[2], 2));
-	dec.val[2] = vorrq_u8(vshlq_n_u8(str.val[2], 6), str.val[3]);
+	dec.val[0] = vsliq_n_u8(vshrq_n_u8(str.val[1], 4), str.val[0], 2);
+	dec.val[1] = vsliq_n_u8(vshrq_n_u8(str.val[2], 2), str.val[1], 4);
+	dec.val[2] = vsliq_n_u8(str.val[3], str.val[2], 6);
 
 	// Interleave and store the decoded result.
 	vst3q_u8(p->dst.buf, dec);
