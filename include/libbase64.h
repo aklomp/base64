@@ -62,7 +62,6 @@ extern "C" {
  * rely on any of its values. Use the init functions to initialize it. It is
  * defined publicly only so that the user can statically allocate it. */
 struct base64_state {
-	int eof;
 	int bytes;
 	int flags;
 	unsigned char carry;
