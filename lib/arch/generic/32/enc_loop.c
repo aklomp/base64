@@ -35,7 +35,7 @@ enc_loop_generic_32 (struct base64_params *p)
 	// Process blocks of 3 bytes at a time. Because blocks are loaded 4
 	// bytes at a time, ensure that there will be at least one remaining
 	// byte after the last round, so that the final read will not pass
-	// beyond the bounds of the input buffer:
+	// beyond the bounds of the input buffer.
 	const size_t rounds = (p->src.len - 1) / 3;
 
 	for (size_t i = rounds / 8; i > 0; i--) {

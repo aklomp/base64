@@ -175,7 +175,7 @@ codec_choose_arm (struct codec *codec)
 
 	// Unfortunately there is no portable way to check for NEON
 	// support at runtime from userland in the same way that x86
-	// has cpuid, so just stick to the compile-time configuration:
+	// has cpuid, so just stick to the compile-time configuration.
 
 	#if HAVE_NEON64
 	codec->enc = base64_stream_encode_neon64;
@@ -260,7 +260,7 @@ codec_choose_x86 (struct codec *codec)
 	#endif
 
 	#if HAVE_SSE42
-	// Check for SSE42 support:
+	// Check for SSE42 support.
 	if (max_level >= 1) {
 		__cpuid(1, eax, ebx, ecx, edx);
 		if (ecx & bit_SSE42) {
@@ -272,7 +272,7 @@ codec_choose_x86 (struct codec *codec)
 	#endif
 
 	#if HAVE_SSE41
-	// Check for SSE41 support:
+	// Check for SSE41 support.
 	if (max_level >= 1) {
 		__cpuid(1, eax, ebx, ecx, edx);
 		if (ecx & bit_SSE41) {
@@ -284,7 +284,7 @@ codec_choose_x86 (struct codec *codec)
 	#endif
 
 	#if HAVE_SSSE3
-	// Check for SSSE3 support:
+	// Check for SSSE3 support.
 	if (max_level >= 1) {
 		__cpuid(1, eax, ebx, ecx, edx);
 		if (ecx & bit_SSSE3) {
@@ -305,18 +305,20 @@ codec_choose_x86 (struct codec *codec)
 void
 codec_choose (struct codec *codec, int flags)
 {
-	// User forced a codec:
+	// Check if the user forced a codec through the flags.
 	if (codec_choose_forced(codec, flags)) {
 		return;
 	}
 
-	// Runtime feature detection:
+	// Do runtime feature detection.
 	if (codec_choose_arm(codec)) {
 		return;
 	}
 	if (codec_choose_x86(codec)) {
 		return;
 	}
+
+	// Fall back on the plain integer codec, which is always available.
 	codec->enc = base64_stream_encode_plain;
 	codec->dec = base64_stream_decode_plain;
 }

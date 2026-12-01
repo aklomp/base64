@@ -112,16 +112,16 @@ enc_loop_neon32_inner (struct base64_params *p)
 #ifdef BASE64_NEON32_USE_ASM
 	enc_loop_neon32_inner_asm(p);
 #else
-	// Load 48 bytes and deinterleave:
+	// Load 48 bytes and deinterleave.
 	uint8x16x3_t src = vld3q_u8(p->src.buf);
 
-	// Reshuffle:
+	// Reshuffle.
 	uint8x16x4_t out = enc_reshuffle(src);
 
-	// Translate reshuffled bytes to the Base64 alphabet:
+	// Translate the reshuffled bytes to the Base64 alphabet.
 	out = enc_translate(out);
 
-	// Interleave and store output:
+	// Interleave and store the output.
 	vst4q_u8(p->dst.buf, out);
 
 	p->src.buf += 48;
