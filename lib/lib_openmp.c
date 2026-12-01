@@ -96,9 +96,11 @@ base64_decode_openmp
 			num_threads = omp_get_num_threads();
 
 			// Split the input string into num_threads parts, each
-			// part a multiple of 4 bytes. The remaining bytes will
-			// be done later:
-			len = srclen / (num_threads * 4);
+			// part a multiple of 4 bytes. Leave at least four
+			// bytes (one quad) of bytes in the source buffer, so
+			// that the tail, including any padding characters, is
+			// handled by a single-threaded cleanup pass.
+			len = (srclen - 4) / (num_threads * 4);
 			len *= 4;
 			last_len = srclen - num_threads * len;
 
@@ -106,6 +108,13 @@ base64_decode_openmp
 			base64_stream_decode_init(&state, flags);
 
 			initial_state = state;
+
+			// Set the "forbid padding" flag inside the state
+			// structure to ensure that the decoding threads reject
+			// any padding characters in their buffer slice.
+			// Padding characters will be handled at the end by a
+			// single-threaded cleanup pass.
+			state.flags |= BASE64_FLAG_DEC_FORBID_PADDING;
 		}
 
 		// Single has an implicit barrier to wait here for the above to
@@ -123,19 +132,19 @@ base64_decode_openmp
 	}
 
 	// If `result' equals `-num_threads', then all threads returned -1,
-	// indicating that the requested codec is not available:
+	// indicating that the requested codec is not available.
 	if (result == -num_threads) {
 		return -1;
 	}
 
 	// If `result' does not equal `num_threads', then at least one of the
-	// threads hit a decode error:
+	// threads hit a decode error.
 	if (result != num_threads) {
 		return 0;
 	}
 
 	// So far so good, now decode whatever remains in the buffer. Reuse the
-	// initial state, since we are at a 4-byte boundary:
+	// initial state, since we are at a 4-byte boundary.
 	state = initial_state;
 	result = base64_stream_decode(&state, src + num_threads * len, last_len, out + num_threads * len * 3 / 4, &s);
 	sum += s;
