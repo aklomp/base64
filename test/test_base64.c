@@ -372,7 +372,7 @@ test_one_codec (size_t codec_index)
 }
 
 int
-main ()
+main (void)
 {
 	bool fail = false;
 

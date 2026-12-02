@@ -7,7 +7,7 @@
 // Generate a block of inline assembly that loads register R0 from memory. The
 // offset at which the register is loaded is set by the given round.
 #define LOAD(R0, ROUND) \
-	"vlddqu ("#ROUND" * 12)(%[src]), %["R0"] \n\t"
+	"vmovdqu ("#ROUND" * 12)(%[src]), %["R0"] \n\t"
 
 // Generate a block of inline assembly that deinterleaves and shuffles register
 // R0 using preloaded constants. Outputs in R0 and R1.
@@ -125,6 +125,17 @@ enc_loop_avx (struct base64_params *p)
 	// please refer to the plain (not inline assembly) implementation. This
 	// function follows the same basic logic.
 
+	// Lookup tables.
+	const __m128i lut0 = _mm_set_epi8(
+		10, 11,  9, 10,  7,  8,  6,  7,  4,  5,  3,  4,  1,  2,  0,  1);
+
+	const __m128i lut1 = _mm_setr_epi8(
+		65, 71, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -19, -16, 0, 0);
+
+	// Temporary registers.
+	__m128i a, b, c, d, e, f;
+
+	// Bail out if there is not enough input data for at least one round.
 	if (p->src.len < 16) {
 		return;
 	}
@@ -139,16 +150,6 @@ enc_loop_avx (struct base64_params *p)
 
 	// Number of rounds remaining after the 36x loop.
 	rounds %= 36;
-
-	// Lookup tables.
-	const __m128i lut0 = _mm_set_epi8(
-		10, 11,  9, 10,  7,  8,  6,  7,  4,  5,  3,  4,  1,  2,  0,  1);
-
-	const __m128i lut1 = _mm_setr_epi8(
-		65, 71, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -19, -16, 0, 0);
-
-	// Temporary registers.
-	__m128i a, b, c, d, e, f;
 
 	__asm__ volatile (
 

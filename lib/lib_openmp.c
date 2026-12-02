@@ -26,49 +26,49 @@ base64_encode_openmp
 	struct base64_state state, initial_state;
 	int num_threads, i;
 
-	// Request a number of threads but not necessarily get them:
+	// Request a number of threads but not necessarily get them.
 	#pragma omp parallel
 	{
 		// Get the number of threads used from one thread only,
-		// as num_threads is a shared var:
+		// as num_threads is a shared var.
 		#pragma omp single
 		{
 			num_threads = omp_get_num_threads();
 
 			// Split the input string into num_threads parts, each
 			// part a multiple of 3 bytes. The remaining bytes will
-			// be done later:
+			// be done later.
 			len = srclen / (num_threads * 3);
 			len *= 3;
 			last_len = srclen - num_threads * len;
 
-			// Init the stream reader:
+			// Initialize the stream reader.
 			base64_stream_encode_init(&state, flags);
 			initial_state = state;
 		}
 
 		// Single has an implicit barrier for all threads to wait here
-		// for the above to complete:
+		// for the above to complete.
 		#pragma omp for firstprivate(state) private(s) reduction(+:sum) schedule(static,1)
 		for (i = 0; i < num_threads; i++)
 		{
-			// Feed each part of the string to the stream reader:
+			// Feed each part of the string to the stream reader.
 			base64_stream_encode(&state, src + i * len, len, out + i * len * 4 / 3, &s);
 			sum += s;
 		}
 	}
 
 	// As encoding should never fail and we encode an exact multiple
-	// of 3 bytes, we can discard state:
+	// of 3 bytes, we can discard state.
 	state = initial_state;
 
-	// Encode the remaining bytes:
+	// Encode the remaining bytes.
 	base64_stream_encode(&state, src + num_threads * len, last_len, out + num_threads * len * 4 / 3, &s);
 
-	// Finalize the stream by writing trailer if any:
+	// Finalize the stream by writing trailer if any.
 	base64_stream_encode_final(&state, out + num_threads * len * 4 / 3 + s, &t);
 
-	// Final output length is stream length plus tail:
+	// The final output length is the stream length plus the tail.
 	sum += s + t;
 	*outlen = sum;
 }
@@ -150,9 +150,11 @@ base64_decode_openmp
 	sum += s;
 	*outlen = sum;
 
-	// If when decoding a whole block, we're still waiting for input then fail:
+	// If the source buffer does not end on a quad boundary, the input data
+	// was truncated and is considered invalid.
 	if (result && (state.bytes == 0)) {
 		return result;
 	}
+
 	return 0;
 }

@@ -28,11 +28,14 @@ base64_stream_encode_plain (struct base64_state *state,
                             size_t              *dst_len)
 {
 #if BASE64_WORDSIZE == 32
-	stream_enc(state, src, src_len, dst, dst_len, enc_loop_generic_32, NULL);
+	stream_enc(state, src, src_len, dst, dst_len,
+	           enc_loop_generic_32, NULL);
 #elif BASE64_WORDSIZE == 64
-	stream_enc(state, src, src_len, dst, dst_len, enc_loop_generic_64, NULL);
+	stream_enc(state, src, src_len, dst, dst_len,
+	           enc_loop_generic_64, NULL);
 #else
-	stream_enc(state, src, src_len, dst, dst_len, NULL, NULL);
+	stream_enc(state, src, src_len, dst, dst_len,
+	           NULL, NULL);
 #endif
 }
 
@@ -47,6 +50,7 @@ base64_stream_decode_plain (struct base64_state *state,
 	return stream_dec(state, src, src_len, dst, dst_len,
 	                  dec_loop_generic_32, NULL);
 #else
-	return stream_dec(state, src, src_len, dst, dst_len, NULL, NULL);
+	return stream_dec(state, src, src_len, dst, dst_len,
+	                  NULL, NULL);
 #endif
 }

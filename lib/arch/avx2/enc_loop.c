@@ -42,11 +42,11 @@ enc_loop_avx2 (struct base64_params *p)
 	// Process blocks of 24 bytes at a time. Because blocks are loaded 32
 	// bytes at a time an offset of -4, ensure that there will be at least
 	// 4 remaining bytes after the last round, so that the final read will
-	// not pass beyond the bounds of the input buffer:
+	// not pass beyond the bounds of the input buffer.
 	size_t rounds = (p->src.len - 4) / 24;
 
 	// The first loop iteration requires special handling to ensure that
-	// the read, which is done at an offset, does not underflow the buffer:
+	// the read, which is done at an offset, does not underflow the buffer.
 	enc_loop_avx2_inner_first(p);
 	rounds--;
 
