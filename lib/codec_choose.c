@@ -86,17 +86,6 @@
 
 #endif
 
-// Codec registration structure declarations.
-extern const struct akbase64_codec akbase64_codec_avx;
-extern const struct akbase64_codec akbase64_codec_avx2;
-extern const struct akbase64_codec akbase64_codec_avx512;
-extern const struct akbase64_codec akbase64_codec_neon32;
-extern const struct akbase64_codec akbase64_codec_neon64;
-extern const struct akbase64_codec akbase64_codec_plain;
-extern const struct akbase64_codec akbase64_codec_sse41;
-extern const struct akbase64_codec akbase64_codec_sse42;
-extern const struct akbase64_codec akbase64_codec_ssse3;
-
 static const struct akbase64_codec *
 codec_choose_forced (const int flags)
 {

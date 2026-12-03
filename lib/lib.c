@@ -50,7 +50,7 @@ akbase64_stream_encode (struct akbase64_state *state,
 	} else
 #endif
 	// Call the architecture-specific codec.
-	codec->enc(state, src, src_len, &dst_new);
+	codec->fn->enc(state, src, src_len, &dst_new);
 
 	// Calculate the number of bytes written.
 	*dst_len = dst_new - (uint8_t *) dst;
@@ -118,7 +118,7 @@ akbase64_stream_decode (struct akbase64_state *state,
 	} else
 #endif
 	// Call the architecture-specific codec.
-	ret = codec->dec(state, src, src_len, &dst_new);
+	ret = codec->fn->dec(state, src, src_len, &dst_new);
 
 	// Calculate the number of bytes written.
 	*dst_len = dst_new - (uint8_t *) dst;

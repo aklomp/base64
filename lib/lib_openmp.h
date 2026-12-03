@@ -57,11 +57,11 @@ stream_dec_openmp (struct akbase64_state *state,
 
 		// Take a shortcut if the source buffer is too small to align.
 		if (src_len < align) {
-			return codec->dec(state, src, src_len, dst);
+			return codec->fn->dec(state, src, src_len, dst);
 		}
 
 		// Align the input to the next quad boundary.
-		if (codec->dec(state, src, align, dst) == false) {
+		if (codec->fn->dec(state, src, align, dst) == false) {
 			return false;
 		}
 		src     += align;
@@ -70,7 +70,7 @@ stream_dec_openmp (struct akbase64_state *state,
 
 	// Must have at least four source bytes to enter the parallel block.
 	if (src_len < 4) {
-		return codec->dec(state, src, src_len, dst);
+		return codec->fn->dec(state, src, src_len, dst);
 	}
 
 	// Request a number of threads but not necessarily get them.
@@ -110,7 +110,7 @@ stream_dec_openmp (struct akbase64_state *state,
 			uint8_t       *slice_dst = *dst + i * slice_len_dst;
 
 			// Feed each input slice to the stream decoder.
-			result = codec->dec(state, slice_src, slice_len_src, &slice_dst);
+			result = codec->fn->dec(state, slice_src, slice_len_src, &slice_dst);
 		}
 	}
 
@@ -132,7 +132,7 @@ stream_dec_openmp (struct akbase64_state *state,
 	state->flags &= ~AKBASE64_FLAG_DEC_REJECT_PADDING;
 
 	// Decode the remaining bytes.
-	return codec->dec(state, src, src_len, dst);
+	return codec->fn->dec(state, src, src_len, dst);
 }
 
 /// Encode a section of Base64 input, using the state variable to restart the
@@ -171,12 +171,12 @@ stream_enc_openmp (struct akbase64_state *state,
 
 		// Take a shortcut if the source buffer is too small to align.
 		if (src_len < align) {
-			codec->enc(state, src, src_len, dst);
+			codec->fn->enc(state, src, src_len, dst);
 			return;
 		}
 
 		// Align the input to the next triplet boundary.
-		codec->enc(state, src, align, dst);
+		codec->fn->enc(state, src, align, dst);
 		src     += align;
 		src_len -= align;
 	}
@@ -208,7 +208,7 @@ stream_enc_openmp (struct akbase64_state *state,
 			uint8_t       *slice_dst = *dst + i * slice_len_dst;
 
 			// Feed each input slice to the stream encoder.
-			codec->enc(state, slice_src, slice_len_src, &slice_dst);
+			codec->fn->enc(state, slice_src, slice_len_src, &slice_dst);
 		}
 	}
 
@@ -221,5 +221,5 @@ stream_enc_openmp (struct akbase64_state *state,
 
 	// Encode the remaining bytes. The initial state can be reused because
 	// each thread ended on a triplet boundary.
-	codec->enc(state, src, src_len, dst);
+	codec->fn->enc(state, src, src_len, dst);
 }

@@ -57,16 +57,13 @@ typedef void (* akbase64_enc_fn) (struct akbase64_state *, const uint8_t *, size
 typedef bool (* akbase64_dec_fn) (struct akbase64_state *, const uint8_t *, size_t, uint8_t **);
 
 // Internal structure to bundle a codec's decoder and encoder functions.
-struct akbase64_codec {
+struct akbase64_codec_fn {
 
 	// Pointer to the codec's stream decoder function.
 	akbase64_dec_fn dec;
 
 	// Pointer to the codec's stream encoder function.
 	akbase64_enc_fn enc;
-
-	// Whether support for this codec has been compiled in.
-	bool avail;
 };
 
 extern const struct akbase64_codec *akbase64_codec_choose (const int flags);

@@ -1,6 +1,7 @@
 #ifndef LIBBASE64_H
 #define LIBBASE64_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 // Platform-dependent symbol visibility macros.
@@ -18,7 +19,7 @@
 // Assign visibility macros depending on the library's build mode (static
 // archive or shared library).
 #if defined(BASE64_STATIC_DEFINE)
-#  define AKBASE64_EXPORT
+#  define AKBASE64_EXPORT extern
 #else
 #  if defined(AKBASE64_EXPORTS) // defined if we are building the shared library
 #    define AKBASE64_EXPORT AKBASE64_SYMBOL_EXPORT extern
@@ -57,6 +58,40 @@ struct akbase64_state {
 	int flags;
 	unsigned char carry;
 };
+
+/// Opaque forward declaration of the codec functions, for internal use.
+struct akbase64_codec_fn;
+
+/// Structure to define properties of one architecture-specific codec.
+struct akbase64_codec {
+
+	/// Short name of the codec as a zero-terminated string.
+	const char *name;
+
+	/// Pointer to an opaque structure containing pointers to the codec's
+	/// stream decoder and encoder functions.
+	const struct akbase64_codec_fn *fn;
+
+	/// Whether the codec is compiled in and able to function.
+	/// Importantly, this flag only indicates compile-time availability,
+	/// *not* runtime availability. A set flag does *not* imply that the
+	/// codec is also runnable on the end user's machine! It could be that
+	/// the codec has been compiled in, but the end user's machine lacks
+	/// the required architectural support to actually run it.
+	bool avail;
+};
+
+/// Codec structure declarations. These are the codecs built by the library.
+/// Not all of them will be runnable on the end user's machine.
+AKBASE64_EXPORT const struct akbase64_codec akbase64_codec_avx;
+AKBASE64_EXPORT const struct akbase64_codec akbase64_codec_avx2;
+AKBASE64_EXPORT const struct akbase64_codec akbase64_codec_avx512;
+AKBASE64_EXPORT const struct akbase64_codec akbase64_codec_neon32;
+AKBASE64_EXPORT const struct akbase64_codec akbase64_codec_neon64;
+AKBASE64_EXPORT const struct akbase64_codec akbase64_codec_plain;
+AKBASE64_EXPORT const struct akbase64_codec akbase64_codec_sse41;
+AKBASE64_EXPORT const struct akbase64_codec akbase64_codec_sse42;
+AKBASE64_EXPORT const struct akbase64_codec akbase64_codec_ssse3;
 
 /* Wrapper function to encode a plain string of given length. Output is written
  * to *out without trailing zero. Output length in bytes is written to *outlen.
