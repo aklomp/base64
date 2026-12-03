@@ -46,9 +46,15 @@ stream_dec_plain (struct base64_state *state,
 #endif
 }
 
+// Function pointer structure.
+static const struct akbase64_codec_fn fn = {
+	.dec = stream_dec_plain,
+	.enc = stream_enc_plain,
+};
+
 // Register the codec.
-const struct base64_codec base64_codec_plain = {
-	.dec   = stream_dec_plain,
-	.enc   = stream_enc_plain,
+const struct akbase64_codec akbase64_codec_plain = {
+	.name  = "plain",
+	.fn    = &fn,
 	.avail = true,
 };

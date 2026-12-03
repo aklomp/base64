@@ -86,18 +86,7 @@
 
 #endif
 
-// Codec registration structure declarations.
-extern const struct base64_codec base64_codec_avx;
-extern const struct base64_codec base64_codec_avx2;
-extern const struct base64_codec base64_codec_avx512;
-extern const struct base64_codec base64_codec_neon32;
-extern const struct base64_codec base64_codec_neon64;
-extern const struct base64_codec base64_codec_plain;
-extern const struct base64_codec base64_codec_sse41;
-extern const struct base64_codec base64_codec_sse42;
-extern const struct base64_codec base64_codec_ssse3;
-
-static const struct base64_codec *
+static const struct akbase64_codec *
 codec_choose_forced (const int flags)
 {
 	// If the user wants to use a certain codec,
@@ -111,37 +100,37 @@ codec_choose_forced (const int flags)
 	// Sort codecs by largest acceleration potential, in case the user
 	// sets multiple flags by mistake.
 	if (flags & BASE64_FORCE_AVX512) {
-		return &base64_codec_avx512;
+		return &akbase64_codec_avx512;
 	}
 	if (flags & BASE64_FORCE_AVX2) {
-		return &base64_codec_avx2;
+		return &akbase64_codec_avx2;
 	}
 	if (flags & BASE64_FORCE_AVX) {
-		return &base64_codec_avx;
+		return &akbase64_codec_avx;
 	}
 	if (flags & BASE64_FORCE_NEON64) {
-		return &base64_codec_neon64;
+		return &akbase64_codec_neon64;
 	}
 	if (flags & BASE64_FORCE_NEON32) {
-		return &base64_codec_neon32;
+		return &akbase64_codec_neon32;
 	}
 	if (flags & BASE64_FORCE_SSE42) {
-		return &base64_codec_sse42;
+		return &akbase64_codec_sse42;
 	}
 	if (flags & BASE64_FORCE_SSE41) {
-		return &base64_codec_sse41;
+		return &akbase64_codec_sse41;
 	}
 	if (flags & BASE64_FORCE_SSSE3) {
-		return &base64_codec_ssse3;
+		return &akbase64_codec_ssse3;
 	}
 	if (flags & BASE64_FORCE_PLAIN) {
-		return &base64_codec_plain;
+		return &akbase64_codec_plain;
 	}
 
 	return NULL;
 }
 
-static const struct base64_codec *
+static const struct akbase64_codec *
 codec_choose_arm (void)
 {
 #if HAVE_NEON64 || ((defined(__ARM_NEON__) || defined(__ARM_NEON)) && HAVE_NEON32)
@@ -151,16 +140,16 @@ codec_choose_arm (void)
 	// has cpuid, so just stick to the compile-time configuration.
 
 #  if HAVE_NEON64
-	return &base64_codec_neon64;
+	return &akbase64_codec_neon64;
 #  else
-	return &base64_codec_neon32;
+	return &akbase64_codec_neon32;
 #  endif
 #else
 	return NULL;
 #endif
 }
 
-static const struct base64_codec *
+static const struct akbase64_codec *
 codec_choose_x86 (void)
 {
 #ifdef BASE64_X86_SIMD
@@ -197,7 +186,7 @@ codec_choose_x86 (void)
 				if (max_level >= 7 && ((xcr_mask & _AVX_512_ENABLED_BY_OS) == _AVX_512_ENABLED_BY_OS)) {
 					__cpuid_count(7, 0, eax, ebx, ecx, edx);
 					if ((ebx & bit_AVX512vl) && (ecx & bit_AVX512vbmi)) {
-						return &base64_codec_avx512;
+						return &akbase64_codec_avx512;
 					}
 				}
 				#endif
@@ -205,14 +194,14 @@ codec_choose_x86 (void)
 				if (max_level >= 7) {
 					__cpuid_count(7, 0, eax, ebx, ecx, edx);
 					if (ebx & bit_AVX2) {
-						return &base64_codec_avx2;
+						return &akbase64_codec_avx2;
 					}
 				}
 				#endif
 				#if HAVE_AVX
 				__cpuid_count(1, 0, eax, ebx, ecx, edx);
 				if (ecx & bit_AVX) {
-					return &base64_codec_avx;
+					return &akbase64_codec_avx;
 				}
 				#endif
 			}
@@ -225,7 +214,7 @@ codec_choose_x86 (void)
 	if (max_level >= 1) {
 		__cpuid(1, eax, ebx, ecx, edx);
 		if (ecx & bit_SSE42) {
-			return &base64_codec_sse42;
+			return &akbase64_codec_sse42;
 		}
 	}
 	#endif
@@ -235,7 +224,7 @@ codec_choose_x86 (void)
 	if (max_level >= 1) {
 		__cpuid(1, eax, ebx, ecx, edx);
 		if (ecx & bit_SSE41) {
-			return &base64_codec_sse41;
+			return &akbase64_codec_sse41;
 		}
 	}
 	#endif
@@ -245,7 +234,7 @@ codec_choose_x86 (void)
 	if (max_level >= 1) {
 		__cpuid(1, eax, ebx, ecx, edx);
 		if (ecx & bit_SSSE3) {
-			return &base64_codec_ssse3;
+			return &akbase64_codec_ssse3;
 		}
 	}
 	#endif
@@ -254,10 +243,10 @@ codec_choose_x86 (void)
 	return NULL;
 }
 
-const struct base64_codec *
+const struct akbase64_codec *
 base64_codec_choose (const int flags)
 {
-	const struct base64_codec *codec;
+	const struct akbase64_codec *codec;
 
 	// Check if the user forced a codec through the flags.
 	if ((codec = codec_choose_forced(flags)) != NULL) {
@@ -273,5 +262,5 @@ base64_codec_choose (const int flags)
 	}
 
 	// Fall back on the plain integer codec, which is always available.
-	return &base64_codec_plain;
+	return &akbase64_codec_plain;
 }

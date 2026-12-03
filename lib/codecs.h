@@ -57,7 +57,7 @@ typedef void (* base64_enc_fn) (struct base64_state *, const uint8_t *, size_t, 
 typedef bool (* base64_dec_fn) (struct base64_state *, const uint8_t *, size_t, uint8_t **);
 
 // Internal structure to bundle a codec's decoder and encoder functions.
-struct base64_codec {
+struct akbase64_codec_fn {
 
 	// Pointer to the codec's stream decoder function.
 	base64_dec_fn dec;
@@ -69,4 +69,4 @@ struct base64_codec {
 	bool avail;
 };
 
-extern const struct base64_codec *base64_codec_choose (const int flags);
+extern const struct akbase64_codec *base64_codec_choose (const int flags);

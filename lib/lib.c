@@ -9,7 +9,7 @@
 // These static function pointers are initialized once when the library is
 // first used, and remain in use for the remaining lifetime of the program.
 // The idea being that CPU features don't change at runtime.
-static const struct base64_codec *codec;
+static const struct akbase64_codec *codec;
 
 #ifdef _OPENMP
 
@@ -50,7 +50,7 @@ base64_stream_encode (struct base64_state *state,
 	} else
 #endif
 	// Call the architecture-specific codec.
-	codec->enc(state, src, src_len, &dst_new);
+	codec->fn->enc(state, src, src_len, &dst_new);
 
 	// Calculate the number of bytes written.
 	*dst_len = dst_new - (uint8_t *) dst;
@@ -118,7 +118,7 @@ base64_stream_decode (struct base64_state *state,
 	} else
 #endif
 	// Call the architecture-specific codec.
-	ret = codec->dec(state, src, src_len, &dst_new);
+	ret = codec->fn->dec(state, src, src_len, &dst_new);
 
 	// Calculate the number of bytes written.
 	*dst_len = dst_new - (uint8_t *) dst;

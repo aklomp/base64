@@ -56,10 +56,16 @@ stream_dec_sse42 (struct base64_state *state,
 #endif
 }
 
-// Register the codec.
-const struct base64_codec base64_codec_sse42 = {
+// Function pointer structure.
+static const struct akbase64_codec_fn fn = {
 	.dec = stream_dec_sse42,
 	.enc = stream_enc_sse42,
+};
+
+// Register the codec.
+const struct akbase64_codec akbase64_codec_sse42 = {
+	.name = "SSE42",
+	.fn   = &fn,
 
 #if HAVE_SSE42
 	.avail = true,

@@ -55,10 +55,16 @@ stream_dec_avx2 (struct base64_state *state,
 #endif
 }
 
-// Register the codec.
-const struct base64_codec base64_codec_avx2 = {
+// Function pointer structure.
+static const struct akbase64_codec_fn fn = {
 	.dec = stream_dec_avx2,
 	.enc = stream_enc_avx2,
+};
+
+// Register the codec.
+const struct akbase64_codec akbase64_codec_avx2 = {
+	.name = "AVX2",
+	.fn   = &fn,
 
 #if HAVE_AVX2
 	.avail = true,

@@ -51,10 +51,16 @@ stream_dec_neon64 (struct base64_state *state,
 #endif
 }
 
-// Register the codec.
-const struct base64_codec base64_codec_neon64 = {
+// Function pointer structure.
+static const struct akbase64_codec_fn fn = {
 	.dec = stream_dec_neon64,
 	.enc = stream_enc_neon64,
+};
+
+// Register the codec.
+const struct akbase64_codec akbase64_codec_neon64 = {
+	.name = "NEON64",
+	.fn   = &fn,
 
 #if HAVE_NEON64
 	.avail = true,

@@ -1,7 +1,8 @@
 #ifndef LIBBASE64_H
 #define LIBBASE64_H
 
-#include <stddef.h>	/* size_t */
+#include <stdbool.h>
+#include <stddef.h>
 
 // Platform-dependent symbol visibility macros.
 #if defined(_WIN32) || defined(__CYGWIN__)
@@ -62,6 +63,40 @@ struct base64_state {
 	int flags;
 	unsigned char carry;
 };
+
+/// Opaque forward declaration of the codec functions, for internal use.
+struct akbase64_codec_fn;
+
+/// Structure to define properties of one architecture-specific codec.
+struct akbase64_codec {
+
+	/// Short name of the codec as a zero-terminated string.
+	const char *name;
+
+	/// Pointer to an opaque structure containing pointers to the codec's
+	/// stream decoder and encoder functions.
+	const struct akbase64_codec_fn *fn;
+
+	/// Whether the codec is compiled in and able to function.
+	/// Importantly, this flag only indicates compile-time availability,
+	/// *not* runtime availability. A set flag does *not* imply that the
+	/// codec is also runnable on the end user's machine! It could be that
+	/// the codec has been compiled in, but the end user's machine lacks
+	/// the required architectural support to actually run it.
+	bool avail;
+};
+
+/// Codec structure declarations. These are the codecs built by the library.
+/// Not all of them will be runnable on the end user's machine.
+BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_avx;
+BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_avx2;
+BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_avx512;
+BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_neon32;
+BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_neon64;
+BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_plain;
+BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_sse41;
+BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_sse42;
+BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_ssse3;
 
 /* Wrapper function to encode a plain string of given length. Output is written
  * to *out without trailing zero. Output length in bytes is written to *outlen.
