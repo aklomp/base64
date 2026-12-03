@@ -7,6 +7,7 @@ akbase64_codec_plain
 akbase64_codec_sse41
 akbase64_codec_sse42
 akbase64_codec_ssse3
+akbase64_codec_table
 base64_encode
 base64_stream_encode
 base64_stream_encode_init

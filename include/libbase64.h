@@ -37,6 +37,33 @@
 extern "C" {
 #endif
 
+/// Enumeration of all architecture-specific codecs defined by the library.
+/// Members can be added and removed between library releases, so only use the
+/// defined constants and do not rely on the numeric values. The first member
+/// (plain architecture) is an exception. Because it is available on all
+/// architectures, it will always be defined as the first member (with a value
+/// of zero) to support static initialization.
+enum akbase64_arch {
+
+	/// The "plain" codec is portable across all platforms because it uses
+	/// standard C integer types. It is the fallback codec. This is always
+	/// the first element in this enumerate.
+	AKBASE64_ARCH_PLAIN,
+
+	/// SIMD architectures. This set of members may change.
+	AKBASE64_ARCH_AVX,
+	AKBASE64_ARCH_AVX2,
+	AKBASE64_ARCH_AVX512,
+	AKBASE64_ARCH_NEON32,
+	AKBASE64_ARCH_NEON64,
+	AKBASE64_ARCH_SSE41,
+	AKBASE64_ARCH_SSE42,
+	AKBASE64_ARCH_SSSE3,
+
+	/// Number of members of this enumeration. Must always be at the end.
+	AKBASE64_ARCH_count
+};
+
 /* These are the flags that can be passed in the `flags` argument. The values
  * below force the use of a given codec, even if that codec is a no-op in the
  * current build. Used in testing. Set to 0 for the default behavior, which is
@@ -97,6 +124,13 @@ BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_plain;
 BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_sse41;
 BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_sse42;
 BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_ssse3;
+
+/// Table of architecture-specific codecs. Library users can iterate over this
+/// table at runtime to inspect which codecs have been compiled in to the
+/// library. The table can be indexed with members of `enum akbase64_arch`, and
+/// the table has `AKBASE64_ARCH_count` entries.
+BASE64_EXPORT extern const struct akbase64_codec *
+akbase64_codec_table[];
 
 /* Wrapper function to encode a plain string of given length. Output is written
  * to *out without trailing zero. Output length in bytes is written to *outlen.
