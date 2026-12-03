@@ -6,6 +6,19 @@
 #include "codecs.h"
 #include "env.h"
 
+// Public codec table.
+const struct akbase64_codec *akbase64_codec_table[] = {
+	[AKBASE64_ARCH_PLAIN]  = &akbase64_codec_plain,
+	[AKBASE64_ARCH_AVX]    = &akbase64_codec_avx,
+	[AKBASE64_ARCH_AVX2]   = &akbase64_codec_avx2,
+	[AKBASE64_ARCH_AVX512] = &akbase64_codec_avx512,
+	[AKBASE64_ARCH_NEON32] = &akbase64_codec_neon32,
+	[AKBASE64_ARCH_NEON64] = &akbase64_codec_neon64,
+	[AKBASE64_ARCH_SSE41]  = &akbase64_codec_sse41,
+	[AKBASE64_ARCH_SSE42]  = &akbase64_codec_sse42,
+	[AKBASE64_ARCH_SSSE3]  = &akbase64_codec_ssse3,
+};
+
 // These static function pointers are initialized once when the library is
 // first used, and remain in use for the remaining lifetime of the program.
 // The idea being that CPU features don't change at runtime.
