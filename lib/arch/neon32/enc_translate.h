@@ -1,3 +1,7 @@
+#pragma once
+
+#include <arm_neon.h>
+
 static BASE64_FORCE_INLINE uint8x16x4_t
 enc_translate (const uint8x16x4_t in)
 {
