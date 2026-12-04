@@ -1,9 +1,3 @@
-#include <stdint.h>
-#include <stddef.h>
-#include <string.h>
-
-#include "../../../include/libbase64.h"
-#include "../../tables/tables.h"
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
@@ -11,25 +5,23 @@
 #include "../../stream_enc.h"
 
 #if HAVE_NEON64
-#include <arm_neon.h>
 
 // Only enable inline assembly on supported compilers.
-#if defined(__GNUC__) || defined(__clang__)
-#define BASE64_NEON64_USE_ASM
+#  if defined(__GNUC__) || defined(__clang__)
+#    define BASE64_NEON64_USE_ASM
+#  endif
+
+#  include "../generic/32/dec_loop.h"
+#  include "../generic/32/enc_loop.h"
+#  include "dec_loop.h"
+
+#  ifdef BASE64_NEON64_USE_ASM
+#    include "enc_loop_asm.h"
+#  else
+#    include "enc_loop.h"
+#  endif
+
 #endif
-
-#include "../generic/32/dec_loop.h"
-#include "../generic/32/enc_loop.h"
-#include "dec_loop.c"
-
-#ifdef BASE64_NEON64_USE_ASM
-# include "enc_loop_asm.c"
-#else
-# include "enc_reshuffle.c"
-# include "enc_loop.c"
-#endif
-
-#endif	// HAVE_NEON64
 
 void
 base64_stream_encode_neon64 (struct base64_state *state,
