@@ -22,8 +22,8 @@
 # endif
 #endif
 
-#include "../generic/32/dec_loop.c"
-#include "../generic/32/enc_loop.c"
+#include "../generic/32/dec_loop.h"
+#include "../generic/32/enc_loop.h"
 #include "../ssse3/dec_reshuffle.c"
 #include "../ssse3/dec_loop.c"
 

@@ -13,8 +13,8 @@
 #if HAVE_AVX512
 #include <immintrin.h>
 
-#include "../generic/32/dec_loop.c"
-#include "../generic/32/enc_loop.c"
+#include "../generic/32/dec_loop.h"
+#include "../generic/32/enc_loop.h"
 #include "../avx2/dec_reshuffle.c"
 #include "../avx2/dec_loop.c"
 #include "enc_reshuffle_translate.c"
