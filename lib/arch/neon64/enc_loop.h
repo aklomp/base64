@@ -1,3 +1,10 @@
+#pragma once
+
+#include <stddef.h>
+#include <arm_neon.h>
+
+#include "enc_reshuffle.h"
+
 static BASE64_FORCE_INLINE void
 enc_loop_neon64_inner (struct base64_params *p, const uint8x16x4_t tbl_enc)
 {
