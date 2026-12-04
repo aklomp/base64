@@ -7,8 +7,8 @@
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
-#include "stream_dec.h"
-#include "stream_enc.h"
+#include "../../stream_dec.h"
+#include "../../stream_enc.h"
 
 #if BASE64_WORDSIZE == 32
 #  include "32/enc_loop.c"

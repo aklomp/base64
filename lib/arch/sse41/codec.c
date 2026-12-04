@@ -7,8 +7,8 @@
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
-#include "../generic/stream_dec.h"
-#include "../generic/stream_enc.h"
+#include "../../stream_dec.h"
+#include "../../stream_enc.h"
 
 #if HAVE_SSE41
 #include <smmintrin.h>
