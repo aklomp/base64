@@ -1,3 +1,11 @@
+#pragma once
+
+#include <stdint.h>
+#include <stddef.h>
+#include <string.h>
+
+#include "../../../tables/tables.h"
+
 static BASE64_FORCE_INLINE void
 enc_loop_generic_64_inner (struct base64_params *p)
 {

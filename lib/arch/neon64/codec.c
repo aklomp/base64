@@ -18,8 +18,8 @@
 #define BASE64_NEON64_USE_ASM
 #endif
 
-#include "../generic/32/dec_loop.c"
-#include "../generic/32/enc_loop.c"
+#include "../generic/32/dec_loop.h"
+#include "../generic/32/enc_loop.h"
 #include "dec_loop.c"
 
 #ifdef BASE64_NEON64_USE_ASM

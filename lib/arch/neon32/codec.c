@@ -41,8 +41,8 @@ vqtbl1q_u8 (const uint8x16_t lut, const uint8x16_t indices)
 	return vcombine_u8(result.val[0], result.val[1]);
 }
 
-#include "../generic/32/dec_loop.c"
-#include "../generic/32/enc_loop.c"
+#include "../generic/32/dec_loop.h"
+#include "../generic/32/enc_loop.h"
 #include "dec_loop.c"
 #include "enc_reshuffle.c"
 #include "enc_translate.c"
