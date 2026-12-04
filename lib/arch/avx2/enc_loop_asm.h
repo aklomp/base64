@@ -1,3 +1,7 @@
+#pragma once
+
+#include <immintrin.h>
+
 // Apologies in advance for combining the preprocessor with inline assembly,
 // two notoriously gnarly parts of C, but it was necessary to avoid a lot of
 // code repetition. The preprocessor is used to template large sections of
