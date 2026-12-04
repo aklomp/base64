@@ -1,3 +1,7 @@
+#pragma once
+
+#include <immintrin.h>
+
 static BASE64_FORCE_INLINE __m256i
 enc_reshuffle (const __m256i input)
 {

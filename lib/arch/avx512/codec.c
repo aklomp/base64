@@ -15,8 +15,7 @@
 
 #include "../generic/32/dec_loop.h"
 #include "../generic/32/enc_loop.h"
-#include "../avx2/dec_reshuffle.c"
-#include "../avx2/dec_loop.c"
+#include "../avx2/dec_loop.h"
 #include "enc_reshuffle_translate.c"
 #include "enc_loop.c"
 
