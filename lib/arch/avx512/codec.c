@@ -1,9 +1,3 @@
-#include <stdint.h>
-#include <stddef.h>
-#include <stdlib.h>
-
-#include "../../../include/libbase64.h"
-#include "../../tables/tables.h"
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
@@ -11,15 +5,11 @@
 #include "../../stream_enc.h"
 
 #if HAVE_AVX512
-#include <immintrin.h>
-
-#include "../generic/32/dec_loop.h"
-#include "../generic/32/enc_loop.h"
-#include "../avx2/dec_loop.h"
-#include "enc_reshuffle_translate.c"
-#include "enc_loop.c"
-
-#endif	// HAVE_AVX512
+#  include "../generic/32/dec_loop.h"
+#  include "../generic/32/enc_loop.h"
+#  include "../avx2/dec_loop.h"
+#  include "enc_loop.h"
+#endif
 
 void
 base64_stream_encode_avx512 (struct base64_state *state,
