@@ -1,3 +1,10 @@
+#pragma once
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <arm_neon.h>
+
 // The input consists of five valid character sets in the Base64 alphabet,
 // which we need to map back to the 6-bit values they represent.
 // There are three ranges, two singles, and then there's the rest.
@@ -48,7 +55,7 @@ static const uint8_t dec_lut2[] = {
 // to the valid [0..63] range and all invalid characters will be mapped to
 // values greater than 63.
 
-static BASE64_FORCE_INLINE int
+static BASE64_FORCE_INLINE bool
 dec_loop_neon64_inner (struct base64_params *p)
 {
 	const uint8x16x4_t tbl_dec1 = vld1q_u8_x4(dec_lut1);
@@ -93,7 +100,7 @@ dec_loop_neon64_inner (struct base64_params *p)
 
 	// Check that all bits are zero.
 	if (vmaxvq_u8(classified) != 0U) {
-		return 0;
+		return false;
 	}
 
 	// Compress four bytes into three.
@@ -107,7 +114,7 @@ dec_loop_neon64_inner (struct base64_params *p)
 	p->src.buf += 64;
 	p->dst.buf += 48;
 
-	return 1;
+	return true;
 }
 
 static BASE64_FORCE_INLINE void
