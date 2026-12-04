@@ -1,4 +1,11 @@
-static BASE64_FORCE_INLINE int
+#pragma once
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <arm_neon.h>
+
+static BASE64_FORCE_INLINE bool
 is_nonzero (const uint8x16_t v)
 {
 	uint64_t u64;
@@ -52,7 +59,7 @@ dec_loop_neon32_lane (uint8x16_t *lane)
 	return vandq_u8(lo, hi);
 }
 
-static BASE64_FORCE_INLINE int
+static BASE64_FORCE_INLINE bool
 dec_loop_neon32_inner (struct base64_params *p)
 {
 	uint8x16x3_t dec;
@@ -70,7 +77,7 @@ dec_loop_neon32_inner (struct base64_params *p)
 	// Check for invalid input: if any of the delta values are zero, fall
 	// back on bytewise code to do error checking and reporting.
 	if (is_nonzero(classified)) {
-		return 0;
+		return false;
 	}
 
 	// Compress four bytes into three.
@@ -84,7 +91,7 @@ dec_loop_neon32_inner (struct base64_params *p)
 	p->src.buf += 64;
 	p->dst.buf += 48;
 
-	return 1;
+	return true;
 }
 
 static BASE64_FORCE_INLINE void

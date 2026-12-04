@@ -1,3 +1,13 @@
+#pragma once
+
+#include <stddef.h>
+#include <arm_neon.h>
+
+#ifndef BASE64_NEON32_USE_ASM
+# include "enc_reshuffle.h"
+# include "enc_translate.h"
+#endif
+
 #ifdef BASE64_NEON32_USE_ASM
 static BASE64_FORCE_INLINE void
 enc_loop_neon32_inner_asm (struct base64_params *p)
