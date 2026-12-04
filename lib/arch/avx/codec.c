@@ -24,15 +24,12 @@
 
 #include "../generic/32/dec_loop.h"
 #include "../generic/32/enc_loop.h"
-#include "../ssse3/dec_reshuffle.c"
-#include "../ssse3/dec_loop.c"
+#include "../ssse3/dec_loop.h"
 
 #if BASE64_AVX_USE_ASM
 # include "enc_loop_asm.c"
 #else
-# include "../ssse3/enc_translate.c"
-# include "../ssse3/enc_reshuffle.c"
-# include "../ssse3/enc_loop.c"
+# include "../ssse3/enc_loop.h"
 #endif
 
 #endif	// HAVE_AVX
