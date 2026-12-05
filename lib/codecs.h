@@ -58,10 +58,14 @@ struct base64_params {
 typedef void (* base64_enc_fn) (struct base64_state *, const char *, size_t, char *, size_t *);
 typedef int  (* base64_dec_fn) (struct base64_state *, const char *, size_t, char *, size_t *);
 
-struct codec
-{
-	base64_enc_fn enc;
+// Internal structure to bundle a codec's decoder and encoder functions.
+struct base64_codec {
+
+	// Pointer to the codec's stream decoder function.
 	base64_dec_fn dec;
+
+	// Pointer to the codec's stream encoder function.
+	base64_enc_fn enc;
 };
 
-extern void codec_choose (struct codec *, int flags);
+extern const struct base64_codec *base64_codec_choose (const int flags);
