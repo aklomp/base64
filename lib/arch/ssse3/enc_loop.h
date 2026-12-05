@@ -1,3 +1,11 @@
+#pragma once
+
+#include <stddef.h>
+#include <tmmintrin.h>
+
+#include "enc_reshuffle.h"
+#include "enc_translate.h"
+
 static BASE64_FORCE_INLINE void
 enc_loop_ssse3_inner (struct base64_params *p)
 {

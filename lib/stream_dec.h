@@ -1,7 +1,17 @@
+#pragma once
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <stddef.h>
+
+#include "env.h"
+#include "codecs.h"
+#include "tables/tables.h"
+
 // Handle byte 2 (the third byte) of a Base64-encoded quad. This byte can
 // either be a valid Base64 character, or it can be a padding character, '='.
-// Returns 1/true if the byte is valid, 0/false if the byte is invalid.
-static BASE64_FORCE_INLINE int
+// Returns true if the byte is valid, false if the byte is invalid.
+static BASE64_FORCE_INLINE bool
 handle_byte_2 (struct base64_params *p,
                struct base64_state  *st)
 {
@@ -12,13 +22,13 @@ handle_byte_2 (struct base64_params *p,
 	switch (q) {
 	case 255:
 		// Invalid input regardless of EOF state. Abort.
-		return 0;
+		return false;
 
 	case 254:
 		// The input character is the padding character. This character
 		// can be invalid if a state flag forbids it.
 		if (st->flags & BASE64_FLAG_DEC_FORBID_PADDING) {
-			return 0;
+			return false;
 		}
 
 		// Set the "almost EOF" flag to signal that the fourth byte in
@@ -38,14 +48,14 @@ handle_byte_2 (struct base64_params *p,
 	p->src.buf++;
 	p->src.len--;
 
-	return 1;
+	return true;
 }
 
 // Handle byte 3 (the fourth byte) of a Base64-encoded quad. This byte can
 // either be a valid Base64 character, or it can be a padding character. If the
 // previous byte was a padding character, this byte must also be one.
-// Returns 1/true if the byte is valid, 0/false if the byte is invalid.
-static BASE64_FORCE_INLINE int
+// Returns true if the byte is valid, false if the byte is invalid.
+static BASE64_FORCE_INLINE bool
 handle_byte_3 (struct base64_params *p,
                struct base64_state  *st)
 {
@@ -55,20 +65,20 @@ handle_byte_3 (struct base64_params *p,
 	// If the "almost EOF" flag is set, this input character *must* be the
 	// padding character.
 	if (q != 254 && st->flags & BASE64_FLAG_ALMOST_EOF) {
-		return 0;
+		return false;
 	}
 
 	// Check the input character.
 	switch (q) {
 	case 255:
 		// Invalid input regardless of EOF state. Abort.
-		return 0;
+		return false;
 
 	case 254:
 		// The input character is the padding character. This character
 		// can be invalid if a state flag forbids it.
 		if (st->flags & BASE64_FLAG_DEC_FORBID_PADDING) {
-			return 0;
+			return false;
 		}
 
 		// When the padding character appears in the last byte, it
@@ -87,7 +97,7 @@ handle_byte_3 (struct base64_params *p,
 	p->src.buf++;
 	p->src.len--;
 
-	return 1;
+	return true;
 }
 
 // This function represents a generic Base64 stream decoder. A stream decoder
