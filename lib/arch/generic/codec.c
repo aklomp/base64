@@ -13,12 +13,12 @@
 #  include "32/dec_loop.h"
 #endif
 
-void
-base64_stream_encode_plain (struct base64_state *state,
-                            const char          *src,
-                            size_t               src_len,
-                            char                *dst,
-                            size_t              *dst_len)
+static void
+stream_enc_plain (struct base64_state *state,
+                  const char          *src,
+                  size_t               src_len,
+                  char                *dst,
+                  size_t              *dst_len)
 {
 #if BASE64_WORDSIZE == 64
 	stream_enc(state, src, src_len, dst, dst_len,
@@ -32,12 +32,12 @@ base64_stream_encode_plain (struct base64_state *state,
 #endif
 }
 
-int
-base64_stream_decode_plain (struct base64_state *state,
-                            const char          *src,
-                            size_t               src_len,
-                            char                *dst,
-                            size_t              *dst_len)
+static int
+stream_dec_plain (struct base64_state *state,
+                  const char          *src,
+                  size_t               src_len,
+                  char                *dst,
+                  size_t              *dst_len)
 {
 #if BASE64_WORDSIZE >= 32
 	return stream_dec(state, src, src_len, dst, dst_len,
@@ -47,3 +47,9 @@ base64_stream_decode_plain (struct base64_state *state,
 	                  NULL, NULL);
 #endif
 }
+
+// Register the codec.
+const struct base64_codec base64_codec_plain = {
+	.dec = stream_dec_plain,
+	.enc = stream_enc_plain,
+};

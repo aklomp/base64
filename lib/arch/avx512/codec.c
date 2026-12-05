@@ -11,12 +11,12 @@
 #  include "enc_loop.h"
 #endif
 
-void
-base64_stream_encode_avx512 (struct base64_state *state,
-                             const char          *src,
-                             size_t               src_len,
-                             char                *dst,
-                             size_t              *dst_len)
+static void
+stream_enc_avx512 (struct base64_state *state,
+                   const char          *src,
+                   size_t               src_len,
+                   char                *dst,
+                   size_t              *dst_len)
 {
 #if HAVE_AVX512
 	stream_enc(state, src, src_len, dst, dst_len,
@@ -27,12 +27,12 @@ base64_stream_encode_avx512 (struct base64_state *state,
 }
 
 // Reuse AVX2 decoding. Not supporting AVX512 at present
-int
-base64_stream_decode_avx512 (struct base64_state *state,
-                             const char          *src,
-                             size_t               src_len,
-                             char                *dst,
-                             size_t              *dst_len)
+static int
+stream_dec_avx512 (struct base64_state *state,
+                   const char          *src,
+                   size_t               src_len,
+                   char                *dst,
+                   size_t              *dst_len)
 {
 #if HAVE_AVX512
 	return stream_dec(state, src, src_len, dst, dst_len,
@@ -41,3 +41,9 @@ base64_stream_decode_avx512 (struct base64_state *state,
 	return stream_dec_stub(state, src, src_len, dst, dst_len);
 #endif
 }
+
+// Register the codec.
+const struct base64_codec base64_codec_avx512 = {
+	.dec = stream_dec_avx512,
+	.enc = stream_enc_avx512,
+};
