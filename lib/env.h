@@ -1,5 +1,4 @@
-#ifndef BASE64_ENV_H
-#define BASE64_ENV_H
+#pragma once
 
 #include <stdint.h>
 
@@ -74,5 +73,3 @@
 #else
 #  define BASE64_FORCE_INLINE  inline __attribute__((always_inline))
 #endif
-
-#endif	// BASE64_ENV_H

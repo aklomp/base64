@@ -1,3 +1,12 @@
+#pragma once
+
+#include <stdint.h>
+#include <stddef.h>
+
+#include "env.h"
+#include "codecs.h"
+#include "tables/tables.h"
+
 // This function represents a generic Base64 stream encoder. A stream encoder
 // can be re-entered and will resume processing from its previous position.
 // Generic means that this function takes up to two function pointers to

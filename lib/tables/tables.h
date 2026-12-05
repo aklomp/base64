@@ -1,5 +1,4 @@
-#ifndef BASE64_TABLES_H
-#define BASE64_TABLES_H
+#pragma once
 
 #include <stdint.h>
 
@@ -19,5 +18,3 @@ extern const uint32_t base64_table_dec_32bit_d3[];
 // This table is used by the 32 and 64-bit generic encoders:
 extern const uint16_t base64_table_enc_12bit[];
 #endif
-
-#endif	// BASE64_TABLES_H

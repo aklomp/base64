@@ -1,3 +1,7 @@
+#pragma once
+
+#include <tmmintrin.h>
+
 static BASE64_FORCE_INLINE __m128i
 dec_reshuffle (const __m128i in)
 {
