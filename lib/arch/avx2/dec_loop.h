@@ -1,4 +1,11 @@
-static BASE64_FORCE_INLINE int
+#pragma once
+
+#include <stdbool.h>
+#include <immintrin.h>
+
+#include "dec_reshuffle.h"
+
+static BASE64_FORCE_INLINE bool
 dec_loop_avx2_inner (struct base64_params *p)
 {
 	const __m256i lut_lo = _mm256_setr_epi8(
@@ -31,7 +38,7 @@ dec_loop_avx2_inner (struct base64_params *p)
 	const __m256i lo         = _mm256_shuffle_epi8(lut_lo, lo_nibbles);
 
 	if (!_mm256_testz_si256(lo, hi)) {
-		return 0;
+		return false;
 	}
 
 	const __m256i eq_2F = _mm256_cmpeq_epi8(str, mask_2F);
@@ -49,7 +56,7 @@ dec_loop_avx2_inner (struct base64_params *p)
 	p->src.buf += 32;
 	p->dst.buf += 24;
 
-	return 1;
+	return true;
 }
 
 static BASE64_FORCE_INLINE void

@@ -1,14 +1,8 @@
-#include <stdint.h>
-#include <stddef.h>
-#include <string.h>
-
-#include "../../../include/libbase64.h"
-#include "../../tables/tables.h"
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
-#include "../generic/stream_dec.h"
-#include "../generic/stream_enc.h"
+#include "../../stream_dec.h"
+#include "../../stream_enc.h"
 
 #ifdef __arm__
 #  if (defined(__ARM_NEON__) || defined(__ARM_NEON)) && HAVE_NEON32
@@ -17,12 +11,12 @@
 #endif
 
 #ifdef BASE64_USE_NEON32
-#include <arm_neon.h>
+#  include <arm_neon.h>
 
 // Only enable inline assembly on supported compilers.
-#if defined(__GNUC__) || defined(__clang__)
-#define BASE64_NEON32_USE_ASM
-#endif
+#  if defined(__GNUC__) || defined(__clang__)
+#    define BASE64_NEON32_USE_ASM
+#  endif
 
 static BASE64_FORCE_INLINE uint8x16_t
 vqtbl1q_u8 (const uint8x16_t lut, const uint8x16_t indices)
@@ -41,14 +35,12 @@ vqtbl1q_u8 (const uint8x16_t lut, const uint8x16_t indices)
 	return vcombine_u8(result.val[0], result.val[1]);
 }
 
-#include "../generic/32/dec_loop.c"
-#include "../generic/32/enc_loop.c"
-#include "dec_loop.c"
-#include "enc_reshuffle.c"
-#include "enc_translate.c"
-#include "enc_loop.c"
+#  include "../generic/32/dec_loop.h"
+#  include "../generic/32/enc_loop.h"
+#  include "dec_loop.h"
+#  include "enc_loop.h"
 
-#endif	// BASE64_USE_NEON32
+#endif
 
 void
 base64_stream_encode_neon32 (struct base64_state *state,

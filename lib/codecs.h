@@ -1,3 +1,9 @@
+#pragma once
+
+#include <stdint.h>
+#include <stddef.h>
+
+// Include the public header for `struct base64_state`.
 #include "../include/libbase64.h"
 
 // Internal flag definitions. These flags are set inside the `flags' member of

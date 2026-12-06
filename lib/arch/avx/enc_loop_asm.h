@@ -1,3 +1,7 @@
+#pragma once
+
+#include <immintrin.h>
+
 // Apologies in advance for combining the preprocessor with inline assembly,
 // two notoriously gnarly parts of C, but it was necessary to avoid a lot of
 // code repetition. The preprocessor is used to template large sections of
@@ -7,42 +11,38 @@
 // Generate a block of inline assembly that loads register R0 from memory. The
 // offset at which the register is loaded is set by the given round.
 #define LOAD(R0, ROUND) \
-	"lddqu ("#ROUND" * 12)(%[src]), %["R0"] \n\t"
+	"vmovdqu ("#ROUND" * 12)(%[src]), %["R0"] \n\t"
 
 // Generate a block of inline assembly that deinterleaves and shuffles register
 // R0 using preloaded constants. Outputs in R0 and R1.
-#define SHUF(R0, R1) \
-	"pshufb  %[lut0], %["R0"] \n\t" \
-	"movdqa  %["R0"], %["R1"] \n\t" \
-	"pand    %[msk0], %["R0"] \n\t" \
-	"pand    %[msk2], %["R1"] \n\t" \
-	"pmulhuw %[msk1], %["R0"] \n\t" \
-	"pmullw  %[msk3], %["R1"] \n\t" \
-	"por     %["R1"], %["R0"] \n\t"
+#define SHUF(R0, R1, R2) \
+	"vpshufb  %[lut0], %["R0"], %["R1"] \n\t" \
+	"vpand    %["R1"], %[msk0], %["R2"] \n\t" \
+	"vpand    %["R1"], %[msk2], %["R1"] \n\t" \
+	"vpmulhuw %["R2"], %[msk1], %["R2"] \n\t" \
+	"vpmullw  %["R1"], %[msk3], %["R1"] \n\t" \
+	"vpor     %["R1"], %["R2"], %["R1"] \n\t"
 
 // Generate a block of inline assembly that takes R0 and R1 and translates
 // their contents to the base64 alphabet, using preloaded constants.
 #define TRAN(R0, R1, R2) \
-	"movdqa  %["R0"], %["R1"] \n\t" \
-	"movdqa  %["R0"], %["R2"] \n\t" \
-	"psubusb %[n51],  %["R1"] \n\t" \
-	"pcmpgtb %[n25],  %["R2"] \n\t" \
-	"psubb   %["R2"], %["R1"] \n\t" \
-	"movdqa  %[lut1], %["R2"] \n\t" \
-	"pshufb  %["R1"], %["R2"] \n\t" \
-	"paddb   %["R2"], %["R0"] \n\t"
+	"vpsubusb %[n51],  %["R1"], %["R0"] \n\t" \
+	"vpcmpgtb %[n25],  %["R1"], %["R2"] \n\t" \
+	"vpsubb   %["R2"], %["R0"], %["R0"] \n\t" \
+	"vpshufb  %["R0"], %[lut1], %["R2"] \n\t" \
+	"vpaddb   %["R1"], %["R2"], %["R0"] \n\t"
 
 // Generate a block of inline assembly that stores the given register R0 at an
 // offset set by the given round.
 #define STOR(R0, ROUND) \
-	"movdqu %["R0"], ("#ROUND" * 16)(%[dst]) \n\t"
+	"vmovdqu %["R0"], ("#ROUND" * 16)(%[dst]) \n\t"
 
 // Generate a block of inline assembly that generates a single self-contained
 // encoder round: fetch the data, process it, and store the result. Then update
 // the source and destination pointers.
 #define ROUND() \
 	LOAD("a", 0) \
-	SHUF("a", "b") \
+	SHUF("a", "b", "c") \
 	TRAN("a", "b", "c") \
 	STOR("a", 0) \
 	"add $12, %[src] \n\t" \
@@ -60,11 +60,11 @@
 //  V  indicates that a register is an input or output to the macro.
 //
 #define ROUND_3_INIT() 			/*  a b c d e f  */ \
-	LOAD("a", 0)			/*  +            */ \
-	SHUF("a", "d")			/*  |     +      */ \
-	LOAD("b", 1)			/*  | +   |      */ \
+	LOAD("a",   0)			/*  +            */ \
+	SHUF("a", "d", "e")		/*  |     + x    */ \
+	LOAD("b",   1)			/*  | +   |      */ \
 	TRAN("a", "d", "e")		/*  | |   - x    */ \
-	LOAD("c", 2)			/*  V V V        */
+	LOAD("c",   2)			/*  V V V        */
 
 // Define a macro that translates, shuffles and stores the input registers A, B
 // and C, and preloads registers D, E and F for the next round.
@@ -75,25 +75,25 @@
 
 #define ROUND_3(ROUND, A,B,C,D,E,F) 	/*  A B C D E F  */ \
 	LOAD(D, (ROUND + 3))		/*  V V V +      */ \
-	SHUF(B, E)			/*  | | | | +    */ \
+	SHUF(B, E, F)			/*  | | | | + x  */ \
 	STOR(A, (ROUND + 0))		/*  - | | | |    */ \
 	TRAN(B, E, F)			/*    | | | - x  */ \
 	LOAD(E, (ROUND + 4))		/*    | | | +    */ \
-	SHUF(C, A)			/*  + | | | |    */ \
+	SHUF(C, A, F)			/*  + | | | | x  */ \
 	STOR(B, (ROUND + 1))		/*  | - | | |    */ \
 	TRAN(C, A, F)			/*  -   | | | x  */ \
 	LOAD(F, (ROUND + 5))		/*      | | | +  */ \
-	SHUF(D, A)			/*  +   | | | |  */ \
+	SHUF(D, A, B)			/*  + x | | | |  */ \
 	STOR(C, (ROUND + 2))		/*  |   - | | |  */ \
 	TRAN(D, A, B)			/*  - x   V V V  */
 
 // Define a macro that terminates a ROUND_3 macro by taking pre-loaded
 // registers D, E and F, and translating, shuffling and storing them.
 #define ROUND_3_END(ROUND, A,B,C,D,E,F)	/*  A B C D E F  */ \
-	SHUF(E, A)			/*  +     V V V  */ \
+	SHUF(E, A, B)			/*  + x   V V V  */ \
 	STOR(D, (ROUND + 3))		/*  |     - | |  */ \
 	TRAN(E, A, B)			/*  - x     | |  */ \
-	SHUF(F, C)			/*      +   | |  */ \
+	SHUF(F, C, D)			/*      + x | |  */ \
 	STOR(E, (ROUND + 4))		/*      |   - |  */ \
 	TRAN(F, C, D)			/*      - x   |  */ \
 	STOR(F, (ROUND + 5))		/*            -  */
@@ -123,7 +123,7 @@
 #pragma GCC diagnostic ignored "-Woverlength-strings"
 
 static BASE64_FORCE_INLINE void
-enc_loop_ssse3 (struct base64_params *p)
+enc_loop_avx (struct base64_params *p)
 {
 	// For a clearer explanation of the algorithm used by this function,
 	// please refer to the plain (not inline assembly) implementation. This

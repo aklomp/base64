@@ -1,3 +1,11 @@
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <tmmintrin.h>
+
+#include "dec_reshuffle.h"
+
 // The input consists of six character sets in the Base64 alphabet, which we
 // need to map back to the 6-bit values they represent. There are three ranges,
 // two singles, and then there's the rest.
@@ -65,7 +73,7 @@
 // 1110 0x10 andlut     0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10
 // 1111 0x10 andlut     0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10
 
-static BASE64_FORCE_INLINE int
+static BASE64_FORCE_INLINE bool
 dec_loop_ssse3_inner (struct base64_params *p)
 {
 	const __m128i lut_lo = _mm_setr_epi8(
@@ -94,7 +102,7 @@ dec_loop_ssse3_inner (struct base64_params *p)
 	// Check for invalid input: if any "and" values from lo and hi are not
 	// zero, fall back on bytewise code to do error checking and reporting.
 	if (_mm_movemask_epi8(_mm_cmpgt_epi8(_mm_and_si128(lo, hi), _mm_setzero_si128())) != 0) {
-		return 0;
+		return false;
 	}
 
 	const __m128i eq_2F = _mm_cmpeq_epi8(str, mask_2F);
@@ -112,7 +120,7 @@ dec_loop_ssse3_inner (struct base64_params *p)
 	p->src.buf += 16;
 	p->dst.buf += 12;
 
-	return 1;
+	return true;
 }
 
 static BASE64_FORCE_INLINE void

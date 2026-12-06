@@ -1,3 +1,10 @@
+#pragma once
+
+#include <immintrin.h>
+
+#include "enc_reshuffle.h"
+#include "enc_translate.h"
+
 static BASE64_FORCE_INLINE void
 enc_loop_avx2_inner_first (struct base64_params *p)
 {

@@ -1,26 +1,15 @@
-#include <stdint.h>
-#include <stddef.h>
-#include <stdlib.h>
-
-#include "../../../include/libbase64.h"
-#include "../../tables/tables.h"
 #include "../../codecs.h"
 #include "config.h"
 #include "../../env.h"
-#include "../generic/stream_dec.h"
-#include "../generic/stream_enc.h"
+#include "../../stream_dec.h"
+#include "../../stream_enc.h"
 
 #if HAVE_AVX512
-#include <immintrin.h>
-
-#include "../generic/32/dec_loop.c"
-#include "../generic/32/enc_loop.c"
-#include "../avx2/dec_reshuffle.c"
-#include "../avx2/dec_loop.c"
-#include "enc_reshuffle_translate.c"
-#include "enc_loop.c"
-
-#endif	// HAVE_AVX512
+#  include "../generic/32/dec_loop.h"
+#  include "../generic/32/enc_loop.h"
+#  include "../avx2/dec_loop.h"
+#  include "enc_loop.h"
+#endif
 
 void
 base64_stream_encode_avx512 (struct base64_state *state,
@@ -37,7 +26,7 @@ base64_stream_encode_avx512 (struct base64_state *state,
 #endif
 }
 
-// Reuse AVX2 decoding. Not supporting AVX512 at present
+// Reuse AVX2 decoding. Not supporting AVX512 at present.
 int
 base64_stream_decode_avx512 (struct base64_state *state,
                              const char          *src,
