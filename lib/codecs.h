@@ -26,9 +26,6 @@
 // (codec) functions.
 struct base64_params {
 
-	// Pointer to the codec state structure.
-	struct base64_state *state;
-
 	// Reference to the immutable source buffer containing the data to
 	// encode or decode.
 	struct {

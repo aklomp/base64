@@ -34,7 +34,6 @@ stream_enc (struct base64_state *state,
 	// the code. The values are copied back to the original locations when
 	// the function returns.
 	struct base64_params p = {
-		.state   = state,
 		.src.buf = src,
 		.src.len = src_len,
 		.dst.buf = *dst,
