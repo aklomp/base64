@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
 
@@ -56,7 +57,7 @@ struct base64_params {
 };
 
 typedef void (* base64_enc_fn) (struct base64_state *, const char *, size_t, char *, size_t *);
-typedef int  (* base64_dec_fn) (struct base64_state *, const char *, size_t, char *, size_t *);
+typedef bool (* base64_dec_fn) (struct base64_state *, const char *, size_t, char *, size_t *);
 
 // Internal structure to bundle a codec's decoder and encoder functions.
 struct base64_codec {
@@ -66,6 +67,9 @@ struct base64_codec {
 
 	// Pointer to the codec's stream encoder function.
 	base64_enc_fn enc;
+
+	// Whether support for this codec has been compiled in.
+	bool avail;
 };
 
 extern const struct base64_codec *base64_codec_choose (const int flags);

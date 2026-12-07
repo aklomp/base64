@@ -42,7 +42,7 @@ stream_enc_avx2 (struct base64_state *state,
 #endif
 }
 
-static int
+static bool
 stream_dec_avx2 (struct base64_state *state,
                  const char          *src,
                  size_t               src_len,
@@ -61,4 +61,10 @@ stream_dec_avx2 (struct base64_state *state,
 const struct base64_codec base64_codec_avx2 = {
 	.dec = stream_dec_avx2,
 	.enc = stream_enc_avx2,
+
+#if HAVE_AVX2
+	.avail = true,
+#else
+	.avail = false,
+#endif
 };

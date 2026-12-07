@@ -32,7 +32,7 @@ stream_enc_plain (struct base64_state *state,
 #endif
 }
 
-static int
+static bool
 stream_dec_plain (struct base64_state *state,
                   const char          *src,
                   size_t               src_len,
@@ -50,6 +50,7 @@ stream_dec_plain (struct base64_state *state,
 
 // Register the codec.
 const struct base64_codec base64_codec_plain = {
-	.dec = stream_dec_plain,
-	.enc = stream_enc_plain,
+	.dec   = stream_dec_plain,
+	.enc   = stream_enc_plain,
+	.avail = true,
 };

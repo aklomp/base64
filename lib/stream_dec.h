@@ -109,11 +109,10 @@ handle_byte_3 (struct base64_params *p,
 // functions passed to it as pointers, must be inlined by the compiler to reach
 // full performance. The generated fully inlined function is specialized for a
 // certain architecture.
-// This function returns 0/false when a decoding error is encountered, and
-// 1/true when no decoding error has occurred. If the EOF flag is set, the
-// terminating stream padding has been encountered and the stream is considered
-// finished.
-static BASE64_FORCE_INLINE int
+// This function returns false when a decoding error is encountered, and true
+// when no decoding error has occurred. If the EOF flag is set, the terminating
+// stream padding has been encountered and the stream is considered finished.
+static BASE64_FORCE_INLINE bool
 stream_dec (struct base64_state *state,
             const char          *src,
             size_t               src_len,
@@ -122,7 +121,7 @@ stream_dec (struct base64_state *state,
             void (* accel1_fn) (struct base64_params *),
             void (* accel2_fn) (struct base64_params *))
 {
-	int ret = 0;
+	bool ret = false;
 	uint8_t q;
 
 	// For efficiency, create a local stack copy of the given parameters.
@@ -147,7 +146,7 @@ stream_dec (struct base64_state *state,
 	// Return false if EOF has been reached and new bytes are incoming.
 	if (st.flags & BASE64_FLAG_EOF && p.src.len > 0) {
 		*dst_len = 0;
-		return 0;
+		return false;
 	}
 
 	// Decode four 6-bit numbers (a "quad") into three bytes.
@@ -206,7 +205,7 @@ stream_dec (struct base64_state *state,
 		{
 			// Yield with success if there is no more input data.
 			if (p.src.len == 0) {
-				ret = 1;
+				ret = true;
 				break;
 			}
 
@@ -226,7 +225,7 @@ stream_dec (struct base64_state *state,
 		case 1:
 			// Yield with success if there is no more input data.
 			if (p.src.len == 0) {
-				ret = 1;
+				ret = true;
 				break;
 			}
 
@@ -247,7 +246,7 @@ stream_dec (struct base64_state *state,
 		case 2:
 			// Yield with success if there is no more input data.
 			if (p.src.len == 0) {
-				ret = 1;
+				ret = true;
 				break;
 			}
 
@@ -262,7 +261,7 @@ stream_dec (struct base64_state *state,
 		case 3:
 			// Yield with success if there is no more input data.
 			if (p.src.len == 0) {
-				ret = 1;
+				ret = true;
 				break;
 			}
 
@@ -282,9 +281,9 @@ stream_dec (struct base64_state *state,
 	// Update the state structure with the temporary copy.
 	*state = st;
 
-	// If this function returns 0/false to signal a decoding error, it
-	// always means that the stream is considered invalid from here on.
-	if (!ret) {
+	// If this function returns false to signal a decoding error, it always
+	// means that the stream is considered invalid from here on.
+	if (ret == false) {
 		state->flags |= BASE64_FLAG_EOF;
 	}
 
@@ -296,7 +295,7 @@ stream_dec (struct base64_state *state,
 
 // This function is used as a stub when a certain decoder is not compiled in.
 // It discards the inputs and returns an invalid decoding result.
-static inline int
+static inline bool
 stream_dec_stub (struct base64_state *state,
                  const char          *src,
                  size_t               src_len,
@@ -309,5 +308,5 @@ stream_dec_stub (struct base64_state *state,
 	(void) dst;
 
 	*dst_len = 0;
-	return -1;
+	return false;
 }

@@ -27,7 +27,7 @@ stream_enc_avx512 (struct base64_state *state,
 }
 
 // Reuse AVX2 decoding. Not supporting AVX512 at present.
-static int
+static bool
 stream_dec_avx512 (struct base64_state *state,
                    const char          *src,
                    size_t               src_len,
@@ -46,4 +46,10 @@ stream_dec_avx512 (struct base64_state *state,
 const struct base64_codec base64_codec_avx512 = {
 	.dec = stream_dec_avx512,
 	.enc = stream_enc_avx512,
+
+#if HAVE_AVX512
+	.avail = true,
+#else
+	.avail = false,
+#endif
 };

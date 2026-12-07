@@ -57,7 +57,7 @@ stream_enc_neon32 (struct base64_state *state,
 #endif
 }
 
-static int
+static bool
 stream_dec_neon32 (struct base64_state *state,
                    const char          *src,
                    size_t               src_len,
@@ -76,4 +76,10 @@ stream_dec_neon32 (struct base64_state *state,
 const struct base64_codec base64_codec_neon32 = {
 	.dec = stream_dec_neon32,
 	.enc = stream_enc_neon32,
+
+#ifdef BASE64_USE_NEON32
+	.avail = true,
+#else
+	.avail = false,
+#endif
 };

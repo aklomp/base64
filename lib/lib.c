@@ -88,7 +88,12 @@ base64_stream_decode
 	, size_t		*outlen
 	)
 {
-	return codec->dec(state, src, srclen, out, outlen);
+	if (codec->avail == false) {
+		*outlen = 0;
+		return -1;
+	}
+
+	return codec->dec(state, src, srclen, out, outlen) ? 1 : 0;
 }
 
 #ifdef _OPENMP
