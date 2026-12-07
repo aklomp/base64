@@ -23,32 +23,42 @@
 
 #endif
 
-void
-base64_stream_encode_neon64 (struct base64_state *state,
-                             const char          *src,
-                             size_t               src_len,
-                             char                *dst,
-                             size_t              *dst_len)
+static void
+stream_enc_neon64 (struct base64_state *state,
+                   const uint8_t       *src,
+                   size_t               src_len,
+                   uint8_t            **dst)
 {
 #if HAVE_NEON64
-	stream_enc(state, src, src_len, dst, dst_len,
+	stream_enc(state, src, src_len, dst,
 	           enc_loop_neon64, enc_loop_generic_32);
 #else
-	stream_enc_stub(state, src, src_len, dst, dst_len);
+	stream_enc_stub(state, src, src_len, dst);
 #endif
 }
 
-int
-base64_stream_decode_neon64 (struct base64_state *state,
-                             const char          *src,
-                             size_t               src_len,
-                             char                *dst,
-                             size_t              *dst_len)
+static bool
+stream_dec_neon64 (struct base64_state *state,
+                   const uint8_t       *src,
+                   size_t               src_len,
+                   uint8_t            **dst)
 {
 #if HAVE_NEON64
-	return stream_dec(state, src, src_len, dst, dst_len,
+	return stream_dec(state, src, src_len, dst,
 	                  dec_loop_neon64, dec_loop_generic_32);
 #else
-	return stream_dec_stub(state, src, src_len, dst, dst_len);
+	return stream_dec_stub(state, src, src_len, dst);
 #endif
 }
+
+// Register the codec.
+const struct base64_codec base64_codec_neon64 = {
+	.dec = stream_dec_neon64,
+	.enc = stream_enc_neon64,
+
+#if HAVE_NEON64
+	.avail = true,
+#else
+	.avail = false,
+#endif
+};

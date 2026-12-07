@@ -1,12 +1,13 @@
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
 
 #include "../../../tables/tables.h"
 
-static BASE64_FORCE_INLINE int
+static BASE64_FORCE_INLINE bool
 dec_loop_generic_32_inner (struct base64_params *p)
 {
 	const uint32_t str
@@ -18,13 +19,13 @@ dec_loop_generic_32_inner (struct base64_params *p)
 #if BASE64_LITTLE_ENDIAN
 
 	// LUTs for little-endian set MSB in case of invalid character.
-	if (str & UINT32_C(0x80000000)) {
-		return 0;
+	if (str & (UINT32_C(1) << 31)) {
+		return false;
 	}
 #else
 	// LUTs for big-endian set LSB in case of invalid character.
 	if (str & UINT32_C(1)) {
-		return 0;
+		return false;
 	}
 #endif
 	// Store the output.
@@ -33,7 +34,7 @@ dec_loop_generic_32_inner (struct base64_params *p)
 	p->src.buf += 4;
 	p->dst.buf += 3;
 
-	return 1;
+	return true;
 }
 
 static BASE64_FORCE_INLINE void

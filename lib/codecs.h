@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
 
@@ -24,9 +25,6 @@
 // Internal structure to group the parameters needed by encoding and decoding
 // (codec) functions.
 struct base64_params {
-
-	// Pointer to the codec state structure.
-	struct base64_state *state;
 
 	// Reference to the immutable source buffer containing the data to
 	// encode or decode.
@@ -55,13 +53,20 @@ struct base64_params {
 	} dst;
 };
 
-typedef void (* base64_enc_fn) (struct base64_state *, const char *, size_t, char *, size_t *);
-typedef int  (* base64_dec_fn) (struct base64_state *, const char *, size_t, char *, size_t *);
+typedef void (* base64_enc_fn) (struct base64_state *, const uint8_t *, size_t, uint8_t **);
+typedef bool (* base64_dec_fn) (struct base64_state *, const uint8_t *, size_t, uint8_t **);
 
-struct codec
-{
-	base64_enc_fn enc;
+// Internal structure to bundle a codec's decoder and encoder functions.
+struct base64_codec {
+
+	// Pointer to the codec's stream decoder function.
 	base64_dec_fn dec;
+
+	// Pointer to the codec's stream encoder function.
+	base64_enc_fn enc;
+
+	// Whether support for this codec has been compiled in.
+	bool avail;
 };
 
-extern void codec_choose (struct codec *, int flags);
+extern const struct base64_codec *base64_codec_choose (const int flags);

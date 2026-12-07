@@ -12,14 +12,14 @@
 // These static function pointers are initialized once when the library is
 // first used, and remain in use for the remaining lifetime of the program.
 // The idea being that CPU features don't change at runtime.
-static struct codec codec = { NULL, NULL };
+static const struct base64_codec *codec;
 
 void
 base64_stream_encode_init (struct base64_state *state, int flags)
 {
 	// If any of the arch force flags are set, redo the choice.
-	if (codec.enc == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
-		codec_choose(&codec, flags);
+	if (codec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
+		codec = base64_codec_choose(flags);
 	}
 
 	// The user can only set public flags, not internal ones.
@@ -37,7 +37,14 @@ base64_stream_encode
 	, size_t		*outlen
 	)
 {
-	codec.enc(state, src, srclen, out, outlen);
+	uint8_t *dst = (uint8_t *) out;
+	const uint8_t *dst_orig = dst;
+
+	// Call the architecture-specific codec.
+	codec->enc(state, (const uint8_t *) src, srclen, &dst);
+
+	// Calculate the number of bytes written.
+	*outlen = dst - dst_orig;
 }
 
 void
@@ -69,8 +76,8 @@ void
 base64_stream_decode_init (struct base64_state *state, int flags)
 {
 	// If any of the arch force flags are set, redo the choice.
-	if (codec.dec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
-		codec_choose(&codec, flags);
+	if (codec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
+		codec = base64_codec_choose(flags);
 	}
 
 	// The user can only set public flags, not internal ones.
@@ -88,7 +95,20 @@ base64_stream_decode
 	, size_t		*outlen
 	)
 {
-	return codec.dec(state, src, srclen, out, outlen);
+	if (codec->avail == false) {
+		*outlen = 0;
+		return -1;
+	}
+
+	uint8_t *dst = (uint8_t *) out;
+	const uint8_t *dst_orig = dst;
+
+	// Call the architecture-specific codec.
+	const bool ret = codec->dec(state, (const uint8_t *) src, srclen, &dst);
+
+	// Calculate the number of bytes written.
+	*outlen = dst - dst_orig;
+	return ret ? 1 : 0;
 }
 
 #ifdef _OPENMP

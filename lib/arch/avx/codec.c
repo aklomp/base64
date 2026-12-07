@@ -27,12 +27,11 @@
 
 #endif
 
-void
-base64_stream_encode_avx (struct base64_state *state,
-                          const char          *src,
-                          size_t               src_len,
-                          char                *dst,
-                          size_t              *dst_len)
+static void
+stream_enc_avx (struct base64_state *state,
+                const uint8_t       *src,
+                size_t               src_len,
+                uint8_t            **dst)
 {
 #if HAVE_AVX
 
@@ -41,28 +40,39 @@ base64_stream_encode_avx (struct base64_state *state,
 	// AVX flags to generate better optimized AVX code.
 
 #  if BASE64_AVX_USE_ASM
-	stream_enc(state, src, src_len, dst, dst_len,
+	stream_enc(state, src, src_len, dst,
 	           enc_loop_avx, enc_loop_generic_32);
 #  else
-	stream_enc(state, src, src_len, dst, dst_len,
+	stream_enc(state, src, src_len, dst,
 	           enc_loop_ssse3, enc_loop_generic_32);
 #  endif
 #else
-	stream_enc_stub(state, src, src_len, dst, dst_len);
+	stream_enc_stub(state, src, src_len, dst);
 #endif
 }
 
-int
-base64_stream_decode_avx (struct base64_state *state,
-                          const char          *src,
-                          size_t               src_len,
-                          char                *dst,
-                          size_t              *dst_len)
+static bool
+stream_dec_avx (struct base64_state *state,
+                const uint8_t       *src,
+                size_t               src_len,
+                uint8_t            **dst)
 {
 #if HAVE_AVX
-	return stream_dec(state, src, src_len, dst, dst_len,
+	return stream_dec(state, src, src_len, dst,
 	                  dec_loop_ssse3, dec_loop_generic_32);
 #else
-	return stream_dec_stub(state, src, src_len, dst, dst_len);
+	return stream_dec_stub(state, src, src_len, dst);
 #endif
 }
+
+// Register the codec.
+const struct base64_codec base64_codec_avx = {
+	.dec = stream_dec_avx,
+	.enc = stream_enc_avx,
+
+#if HAVE_AVX
+	.avail = true,
+#else
+	.avail = false,
+#endif
+};
