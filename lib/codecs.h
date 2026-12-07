@@ -56,8 +56,8 @@ struct base64_params {
 	} dst;
 };
 
-typedef void (* base64_enc_fn) (struct base64_state *, const char *, size_t, char *, size_t *);
-typedef bool (* base64_dec_fn) (struct base64_state *, const char *, size_t, char *, size_t *);
+typedef void (* base64_enc_fn) (struct base64_state *, const uint8_t *, size_t, uint8_t *, size_t *);
+typedef bool (* base64_dec_fn) (struct base64_state *, const uint8_t *, size_t, uint8_t *, size_t *);
 
 // Internal structure to bundle a codec's decoder and encoder functions.
 struct base64_codec {

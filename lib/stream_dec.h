@@ -114,9 +114,9 @@ handle_byte_3 (struct base64_params *p,
 // stream padding has been encountered and the stream is considered finished.
 static BASE64_FORCE_INLINE bool
 stream_dec (struct base64_state *state,
-            const char          *src,
+            const uint8_t       *src,
             size_t               src_len,
-            char                *dst,
+            uint8_t             *dst,
             size_t              *dst_len,
             void (* accel1_fn) (struct base64_params *),
             void (* accel2_fn) (struct base64_params *))
@@ -135,9 +135,9 @@ stream_dec (struct base64_state *state,
 	// the function returns.
 	struct base64_params p = {
 		.state   = state,
-		.src.buf = (const uint8_t *) src,
+		.src.buf = src,
 		.src.len = src_len,
-		.dst.buf = (uint8_t *) dst,
+		.dst.buf = dst,
 	};
 
 	// Also make a local copy of the state structure.
@@ -288,7 +288,7 @@ stream_dec (struct base64_state *state,
 	}
 
 	// Calculate the number of bytes written to the destination buffer.
-	*dst_len = p.dst.buf - (uint8_t *) dst;
+	*dst_len = p.dst.buf - dst;
 
 	return ret;
 }
@@ -297,9 +297,9 @@ stream_dec (struct base64_state *state,
 // It discards the inputs and returns an invalid decoding result.
 static inline bool
 stream_dec_stub (struct base64_state *state,
-                 const char          *src,
+                 const uint8_t       *src,
                  size_t               src_len,
-                 char                *dst,
+                 uint8_t             *dst,
                  size_t              *dst_len)
 {
 	(void) state;

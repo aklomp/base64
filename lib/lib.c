@@ -37,7 +37,7 @@ base64_stream_encode
 	, size_t		*outlen
 	)
 {
-	codec->enc(state, src, srclen, out, outlen);
+	codec->enc(state, (const uint8_t *) src, srclen, (uint8_t *) out, outlen);
 }
 
 void
@@ -93,7 +93,7 @@ base64_stream_decode
 		return -1;
 	}
 
-	return codec->dec(state, src, srclen, out, outlen) ? 1 : 0;
+	return codec->dec(state, (const uint8_t *) src, srclen, (uint8_t *) out, outlen) ? 1 : 0;
 }
 
 #ifdef _OPENMP

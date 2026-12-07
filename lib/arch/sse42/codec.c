@@ -30,9 +30,9 @@
 
 static void
 stream_enc_sse42 (struct base64_state *state,
-                  const char          *src,
+                  const uint8_t       *src,
                   size_t               src_len,
-                  char                *dst,
+                  uint8_t             *dst,
                   size_t              *dst_len)
 {
 #if HAVE_SSE42
@@ -45,9 +45,9 @@ stream_enc_sse42 (struct base64_state *state,
 
 static bool
 stream_dec_sse42 (struct base64_state *state,
-                  const char          *src,
+                  const uint8_t       *src,
                   size_t               src_len,
-                  char                *dst,
+                  uint8_t             *dst,
                   size_t              *dst_len)
 {
 #if HAVE_SSE42

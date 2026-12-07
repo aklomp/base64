@@ -29,9 +29,9 @@
 
 static void
 stream_enc_avx (struct base64_state *state,
-                const char          *src,
+                const uint8_t       *src,
                 size_t               src_len,
-                char                *dst,
+                uint8_t             *dst,
                 size_t              *dst_len)
 {
 #if HAVE_AVX
@@ -54,9 +54,9 @@ stream_enc_avx (struct base64_state *state,
 
 static bool
 stream_dec_avx (struct base64_state *state,
-                const char          *src,
+                const uint8_t       *src,
                 size_t               src_len,
-                char                *dst,
+                uint8_t             *dst,
                 size_t              *dst_len)
 {
 #if HAVE_AVX

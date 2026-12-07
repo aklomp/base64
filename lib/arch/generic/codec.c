@@ -15,9 +15,9 @@
 
 static void
 stream_enc_plain (struct base64_state *state,
-                  const char          *src,
+                  const uint8_t       *src,
                   size_t               src_len,
-                  char                *dst,
+                  uint8_t             *dst,
                   size_t              *dst_len)
 {
 #if BASE64_WORDSIZE == 64
@@ -34,9 +34,9 @@ stream_enc_plain (struct base64_state *state,
 
 static bool
 stream_dec_plain (struct base64_state *state,
-                  const char          *src,
+                  const uint8_t       *src,
                   size_t               src_len,
-                  char                *dst,
+                  uint8_t             *dst,
                   size_t              *dst_len)
 {
 #if BASE64_WORDSIZE >= 32
