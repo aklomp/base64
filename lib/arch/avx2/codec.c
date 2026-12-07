@@ -31,14 +31,13 @@ static void
 stream_enc_avx2 (struct base64_state *state,
                  const uint8_t       *src,
                  size_t               src_len,
-                 uint8_t             *dst,
-                 size_t              *dst_len)
+                 uint8_t            **dst)
 {
 #if HAVE_AVX2
-	stream_enc(state, src, src_len, dst, dst_len,
+	stream_enc(state, src, src_len, dst,
 	           enc_loop_avx2, enc_loop_generic_32);
 #else
-	stream_enc_stub(state, src, src_len, dst, dst_len);
+	stream_enc_stub(state, src, src_len, dst);
 #endif
 }
 
@@ -46,14 +45,13 @@ static bool
 stream_dec_avx2 (struct base64_state *state,
                  const uint8_t       *src,
                  size_t               src_len,
-                 uint8_t             *dst,
-                 size_t              *dst_len)
+                 uint8_t            **dst)
 {
 #if HAVE_AVX2
-	return stream_dec(state, src, src_len, dst, dst_len,
+	return stream_dec(state, src, src_len, dst,
 	                  dec_loop_avx2, dec_loop_generic_32);
 #else
-	return stream_dec_stub(state, src, src_len, dst, dst_len);
+	return stream_dec_stub(state, src, src_len, dst);
 #endif
 }
 

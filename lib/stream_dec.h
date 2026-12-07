@@ -116,8 +116,7 @@ static BASE64_FORCE_INLINE bool
 stream_dec (struct base64_state *state,
             const uint8_t       *src,
             size_t               src_len,
-            uint8_t             *dst,
-            size_t              *dst_len,
+            uint8_t            **dst,
             void (* accel1_fn) (struct base64_params *),
             void (* accel2_fn) (struct base64_params *))
 {
@@ -137,7 +136,7 @@ stream_dec (struct base64_state *state,
 		.state   = state,
 		.src.buf = src,
 		.src.len = src_len,
-		.dst.buf = dst,
+		.dst.buf = *dst,
 	};
 
 	// Also make a local copy of the state structure.
@@ -145,7 +144,6 @@ stream_dec (struct base64_state *state,
 
 	// Return false if EOF has been reached and new bytes are incoming.
 	if (st.flags & BASE64_FLAG_EOF && p.src.len > 0) {
-		*dst_len = 0;
 		return false;
 	}
 
@@ -287,8 +285,8 @@ stream_dec (struct base64_state *state,
 		state->flags |= BASE64_FLAG_EOF;
 	}
 
-	// Calculate the number of bytes written to the destination buffer.
-	*dst_len = p.dst.buf - dst;
+	// Update the destination buffer pointer.
+	*dst = p.dst.buf;
 
 	return ret;
 }
@@ -299,14 +297,12 @@ static inline bool
 stream_dec_stub (struct base64_state *state,
                  const uint8_t       *src,
                  size_t               src_len,
-                 uint8_t             *dst,
-                 size_t              *dst_len)
+                 uint8_t            **dst)
 {
 	(void) state;
 	(void) src;
 	(void) src_len;
 	(void) dst;
 
-	*dst_len = 0;
 	return false;
 }

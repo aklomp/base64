@@ -37,7 +37,14 @@ base64_stream_encode
 	, size_t		*outlen
 	)
 {
-	codec->enc(state, (const uint8_t *) src, srclen, (uint8_t *) out, outlen);
+	uint8_t *dst = (uint8_t *) out;
+	const uint8_t *dst_orig = dst;
+
+	// Call the architecture-specific codec.
+	codec->enc(state, (const uint8_t *) src, srclen, &dst);
+
+	// Calculate the number of bytes written.
+	*outlen = dst - dst_orig;
 }
 
 void
@@ -93,7 +100,15 @@ base64_stream_decode
 		return -1;
 	}
 
-	return codec->dec(state, (const uint8_t *) src, srclen, (uint8_t *) out, outlen) ? 1 : 0;
+	uint8_t *dst = (uint8_t *) out;
+	const uint8_t *dst_orig = dst;
+
+	// Call the architecture-specific codec.
+	const bool ret = codec->dec(state, (const uint8_t *) src, srclen, &dst);
+
+	// Calculate the number of bytes written.
+	*outlen = dst - dst_orig;
+	return ret ? 1 : 0;
 }
 
 #ifdef _OPENMP

@@ -46,14 +46,13 @@ static void
 stream_enc_neon32 (struct base64_state *state,
                    const uint8_t       *src,
                    size_t               src_len,
-                   uint8_t             *dst,
-                   size_t              *dst_len)
+                   uint8_t            **dst)
 {
 #ifdef BASE64_USE_NEON32
-	stream_enc(state, src, src_len, dst, dst_len,
+	stream_enc(state, src, src_len, dst,
 	           enc_loop_neon32, enc_loop_generic_32);
 #else
-	stream_enc_stub(state, src, src_len, dst, dst_len);
+	stream_enc_stub(state, src, src_len, dst);
 #endif
 }
 
@@ -61,14 +60,13 @@ static bool
 stream_dec_neon32 (struct base64_state *state,
                    const uint8_t       *src,
                    size_t               src_len,
-                   uint8_t             *dst,
-                   size_t              *dst_len)
+                   uint8_t            **dst)
 {
 #ifdef BASE64_USE_NEON32
-	return stream_dec(state, src, src_len, dst, dst_len,
+	return stream_dec(state, src, src_len, dst,
 	                  dec_loop_neon32, dec_loop_generic_32);
 #else
-	return stream_dec_stub(state, src, src_len, dst, dst_len);
+	return stream_dec_stub(state, src, src_len, dst);
 #endif
 }
 
