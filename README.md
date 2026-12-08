@@ -184,7 +184,7 @@ Example:
 OPENMP=1 make
 ```
 
-This will let the compiler define `_OPENMP`, which in turn will include the OpenMP optimized `lib_openmp.c` into `lib.c`.
+This will let the compiler define `_OPENMP`, which in turn will include the OpenMP optimized `lib_openmp.h` into `lib.c`.
 
 By default the number of parallel threads will be equal to the number of cores of the processor.
 On a quad core with hyperthreading eight cores will be detected, but hyperthreading will not increase the performance.
@@ -482,7 +482,7 @@ Benchmarks on i7-4770 @ 3.4 GHz DDR1600 with varrying buffer sizes:
 
 Note: optimal buffer size to take advantage of the cache is in the range of 100 kB to 1 MB, leading to 12x faster AVX encoding/decoding compared to Plain, or a throughput of 24/27GB/sec.
 Also note the performance degradation when the buffer size is less than 10 kB due to thread creation overhead.
-To prevent this from happening `lib_openmp.c` defines `OMP_THRESHOLD 20000`, requiring at least a 20000 byte buffer to enable multithreading.
+To prevent this from happening `lib_openmp.h` defines `OMP_THRESHOLD 20000`, requiring at least a 20000 byte buffer to enable multithreading.
 
 ## License
 

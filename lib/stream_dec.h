@@ -27,7 +27,7 @@ handle_byte_2 (struct base64_params *p,
 	case 254:
 		// The input character is the padding character. This character
 		// can be invalid if a state flag forbids it.
-		if (st->flags & BASE64_FLAG_DEC_FORBID_PADDING) {
+		if (st->flags & BASE64_FLAG_DEC_REJECT_PADDING) {
 			return false;
 		}
 
@@ -77,7 +77,7 @@ handle_byte_3 (struct base64_params *p,
 	case 254:
 		// The input character is the padding character. This character
 		// can be invalid if a state flag forbids it.
-		if (st->flags & BASE64_FLAG_DEC_FORBID_PADDING) {
+		if (st->flags & BASE64_FLAG_DEC_REJECT_PADDING) {
 			return false;
 		}
 

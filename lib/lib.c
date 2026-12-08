@@ -1,13 +1,20 @@
 #include <stdint.h>
 #include <stddef.h>
-#ifdef _OPENMP
-#include <omp.h>
-#endif
 
 #include "../include/libbase64.h"
 #include "tables/tables.h"
 #include "codecs.h"
 #include "env.h"
+
+#ifdef _OPENMP
+
+// Due to the overhead of initializing OpenMP and creating a pool of threads,
+// we require the source buffer length to be larger than a threshold.
+#  define OMP_THRESHOLD 20000
+
+// Conditionally include OpenMP-accelerated codec implementations.
+#  include "lib_openmp.h"
+#endif
 
 // These static function pointers are initialized once when the library is
 // first used, and remain in use for the remaining lifetime of the program.
@@ -111,16 +118,6 @@ base64_stream_decode
 	return ret ? 1 : 0;
 }
 
-#ifdef _OPENMP
-
-	// Due to the overhead of initializing OpenMP and creating a team of
-	// threads, we require the data length to be larger than a threshold.
-	#define OMP_THRESHOLD 20000
-
-	// Conditionally include OpenMP-accelerated codec implementations.
-	#include "lib_openmp.c"
-#endif
-
 void
 base64_encode
 	( const char	*src
@@ -134,13 +131,12 @@ base64_encode
 	size_t t;
 	struct base64_state state;
 
-	#ifdef _OPENMP
+#ifdef _OPENMP
 	if (srclen >= OMP_THRESHOLD) {
-		base64_encode_openmp(src, srclen, out, outlen, flags);
+		enc_openmp(src, srclen, out, outlen, flags);
 		return;
 	}
-	#endif
-
+#endif
 	// Initialize the stream reader.
 	base64_stream_encode_init(&state, flags);
 
@@ -163,20 +159,18 @@ base64_decode
 	, int		 flags
 	)
 {
-	int ret;
 	struct base64_state state;
 
-	#ifdef _OPENMP
+#ifdef _OPENMP
 	if (srclen >= OMP_THRESHOLD) {
-		return base64_decode_openmp(src, srclen, out, outlen, flags);
+		return dec_openmp(src, srclen, out, outlen, flags);
 	}
-	#endif
-
+#endif
 	// Initialize the stream reader.
 	base64_stream_decode_init(&state, flags);
 
 	// Feed the whole source buffer to the stream reader.
-	ret = base64_stream_decode(&state, src, srclen, out, outlen);
+	const int ret = base64_stream_decode(&state, src, srclen, out, outlen);
 
 	// If the source buffer does not end on a quad boundary, the input data
 	// was truncated and is considered invalid.

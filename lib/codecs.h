@@ -20,7 +20,7 @@
 #define BASE64_FLAG_EOF			(1 << 10)
 
 // Treat the occurrence of any padding characters as an error during decoding.
-#define BASE64_FLAG_DEC_FORBID_PADDING	(1 << 11)
+#define BASE64_FLAG_DEC_REJECT_PADDING	(1 << 11)
 
 // Internal structure to group the parameters needed by encoding and decoding
 // (codec) functions.
