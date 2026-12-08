@@ -273,9 +273,9 @@ Set `flags` to `0` for the default behavior, which is runtime feature detection 
 #### akbase64_encode
 
 ```c
-void akbase64_encode (const char *src,
+void akbase64_encode (const void *src,
                       size_t      src_len,
-                      char       *dst,
+                      void       *dst,
                       size_t     *dst_len,
                       int         flags);
 ```
@@ -298,9 +298,9 @@ Call this before calling `akbase64_stream_encode()` to init the state.
 
 ```c
 void akbase64_stream_encode (struct akbase64_state *state,
-                             const char            *src,
+                             const void            *src,
                              size_t                 src_len,
-                             char                  *dst,
+                             void                  *dst,
                              size_t                *dst_len);
 ```
 
@@ -313,7 +313,7 @@ Does not zero-terminate or finalize the output.
 
 ```c
 void akbase64_stream_encode_final (struct akbase64_state *state,
-                                   char                  *dst,
+                                   void                  *dst,
                                    size_t                *dst_len);
 ```
 
@@ -326,9 +326,9 @@ Adds the required end-of-stream markers if appropriate.
 #### akbase64_decode
 
 ```c
-int akbase64_decode (const char *src,
+int akbase64_decode (const void *src,
                      size_t      src_len,
-                     char       *dst,
+                     void       *dst,
                      size_t     *dst_len,
                      int         flags);
 ```
@@ -352,9 +352,9 @@ Call this before calling `akbase64_stream_decode()` to init the state.
 
 ```c
 int akbase64_stream_decode (struct akbase64_state *state,
-                            const char            *src,
+                            const void            *src,
                             size_t                 src_len,
-                            char                  *dst,
+                            void                  *dst,
                             size_t                *dst_len);
 ```
 

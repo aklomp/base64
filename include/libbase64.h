@@ -63,9 +63,9 @@ struct akbase64_state {
  * The buffer in `out` has been allocated by the caller and is at least 4/3 the
  * size of the input. See above for `flags`; set to 0 for default operation: */
 AKBASE64_EXPORT void
-akbase64_encode (const char *src,
+akbase64_encode (const void *src,
                  size_t      src_len,
-                 char       *dst,
+                 void       *dst,
                  size_t     *dst_len,
                  int         flags);
 
@@ -82,9 +82,9 @@ akbase64_stream_encode_init (struct akbase64_state *state,
  * function starts). Does not zero-terminate or finalize the output. */
 AKBASE64_EXPORT void
 akbase64_stream_encode (struct akbase64_state *state,
-                        const char            *src,
+                        const void            *src,
                         size_t                 src_len,
-                        char                  *dst,
+                        void                  *dst,
                         size_t                *dst_len);
 
 /* Finalizes the output begun by previous calls to `akbase64_stream_encode()`.
@@ -93,7 +93,7 @@ akbase64_stream_encode (struct akbase64_state *state,
  * often be zero). */
 AKBASE64_EXPORT void
 akbase64_stream_encode_final (struct akbase64_state *state,
-                              char                  *dst,
+                              void                  *dst,
                               size_t                *dst_len);
 
 /* Wrapper function to decode a plain string of given length. Output is written
@@ -101,9 +101,9 @@ akbase64_stream_encode_final (struct akbase64_state *state,
  * The buffer in `out` has been allocated by the caller and is at least 3/4 the
  * size of the input. See above for `flags`, set to 0 for default operation: */
 AKBASE64_EXPORT int
-akbase64_decode (const char *src,
+akbase64_decode (const void *src,
                  size_t      src_len,
-                 char       *dst,
+                 void       *dst,
                  size_t     *dst_len,
                  int         flags);
 
@@ -123,9 +123,9 @@ akbase64_stream_decode_init (struct akbase64_state *state,
  * the test harness to check whether a codec is available for testing. */
 AKBASE64_EXPORT int
 akbase64_stream_decode (struct akbase64_state *state,
-                        const char            *src,
+                        const void            *src,
                         size_t                 src_len,
-                        char                  *dst,
+                        void                  *dst,
                         size_t                *dst_len);
 
 #ifdef __cplusplus
