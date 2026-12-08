@@ -241,18 +241,18 @@ Set `flags` to `0` for the default behavior, which is runtime feature detection 
 
 ```c
 void base64_encode
-    ( const char  *src
-    , size_t       srclen
-    , char        *out
-    , size_t      *outlen
+    ( const void  *src
+    , size_t       src_len
+    , void        *dst
+    , size_t      *dst_len
     , int          flags
     ) ;
 ```
 
 Wrapper function to encode a plain string of given length.
-Output is written to `out` without trailing zero.
-Output length in bytes is written to `outlen`.
-The buffer in `out` has been allocated by the caller and is at least 4/3 the size of the input.
+Output is written to `dst` without trailing zero.
+Output length in bytes is written to `dst_len`.
+The buffer in `dst` has been allocated by the caller and is at least 4/3 the size of the input.
 
 #### base64_stream_encode_init
 
@@ -270,16 +270,16 @@ Call this before calling `base64_stream_encode()` to init the state.
 ```c
 void base64_stream_encode
     ( struct base64_state  *state
-    , const char           *src
-    , size_t                srclen
-    , char                 *out
-    , size_t               *outlen
+    , const void           *src
+    , size_t                src_len
+    , void                 *dst
+    , size_t               *dst_len
     ) ;
 ```
 
-Encodes the block of data of given length at `src`, into the buffer at `out`.
-Caller is responsible for allocating a large enough out-buffer; it must be at least 4/3 the size of the in-buffer, but take some margin.
-Places the number of new bytes written into `outlen` (which is set to zero when the function starts).
+Encodes the block of data of given length at `src`, into the buffer at `dst`.
+Caller is responsible for allocating a large enough destination buffer; it must be at least 4/3 the size of the source buffer, but take some margin.
+Places the number of new bytes written into `dst_len` (which is set to zero when the function starts).
 Does not zero-terminate or finalize the output.
 
 #### base64_stream_encode_final
@@ -287,14 +287,14 @@ Does not zero-terminate or finalize the output.
 ```c
 void base64_stream_encode_final
     ( struct base64_state  *state
-    , char                 *out
-    , size_t               *outlen
+    , char                 *dst
+    , size_t               *dst_len
     ) ;
 ```
 
 Finalizes the output begun by previous calls to `base64_stream_encode()`.
 Adds the required end-of-stream markers if appropriate.
-`outlen` is modified and will contain the number of new bytes written at `out` (which will quite often be zero).
+`dst_len` is modified and will contain the number of new bytes written at `dst` (which will quite often be zero).
 
 ### Decoding
 
@@ -302,17 +302,17 @@ Adds the required end-of-stream markers if appropriate.
 
 ```c
 int base64_decode
-    ( const char  *src
-    , size_t       srclen
-    , char        *out
-    , size_t      *outlen
+    ( const void  *src
+    , size_t       src_len
+    , void        *dst
+    , size_t      *dst_len
     , int          flags
     ) ;
 ```
 
 Wrapper function to decode a plain string of given length.
-Output is written to `out` without trailing zero. Output length in bytes is written to `outlen`.
-The buffer in `out` has been allocated by the caller and is at least 3/4 the size of the input.
+Output is written to `dst` without trailing zero. Output length in bytes is written to `dst_len`.
+The buffer in `dst` has been allocated by the caller and is at least 3/4 the size of the input.
 Returns `1` for success, and `0` when a decode error has occured due to invalid input.
 Returns `-1` if the chosen codec is not included in the current build.
 
@@ -332,16 +332,16 @@ Call this before calling `base64_stream_decode()` to init the state.
 ```c
 int base64_stream_decode
     ( struct base64_state  *state
-    , const char           *src
-    , size_t                srclen
-    , char                 *out
-    , size_t               *outlen
+    , const void           *src
+    , size_t                src_len
+    , void                 *dst
+    , size_t               *dst_len
     ) ;
 ```
 
-Decodes the block of data of given length at `src`, into the buffer at `out`.
-Caller is responsible for allocating a large enough out-buffer; it must be at least 3/4 the size of the in-buffer, but take some margin.
-Places the number of new bytes written into `outlen` (which is set to zero when the function starts).
+Decodes the block of data of given length at `src`, into the buffer at `dst`.
+Caller is responsible for allocating a large enough destination buffer; it must be at least 3/4 the size of the source buffer, but take some margin.
+Places the number of new bytes written into `dst_len` (which is set to zero when the function starts).
 Does not zero-terminate the output.
 Returns 1 if all is well, and 0 if a decoding error was found, such as an invalid character.
 Returns -1 if the chosen codec is not included in the current build.
@@ -356,16 +356,16 @@ to stdout:
 #include <stdio.h>	/* fwrite */
 #include "libbase64.h"
 
-int main ()
+int main (void)
 {
 	char src[] = "hello world";
-	char out[20];
-	size_t srclen = sizeof(src) - 1;
-	size_t outlen;
+	char dst[20];
+	size_t src_len = sizeof(src) - 1;
+	size_t dst_len;
 
-	base64_encode(src, srclen, out, &outlen, 0);
+	base64_encode(src, src_len, dst, &dst_len, 0);
 
-	fwrite(out, outlen, 1, stdout);
+	fwrite(dst, dst_len, 1, stdout);
 
 	return 0;
 }
@@ -378,7 +378,7 @@ standard output:
 #include <stdio.h>
 #include "libbase64.h"
 
-int main ()
+int main (void)
 {
 	size_t nread, nout;
 	char buf[12000], out[16000];

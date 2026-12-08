@@ -37,49 +37,50 @@ base64_stream_encode_init (struct base64_state *state, int flags)
 
 void
 base64_stream_encode (struct base64_state *state,
-                      const char          *src,
-                      size_t               srclen,
-                      char                *out,
-                      size_t              *outlen)
+                      const void          *src,
+                      size_t               src_len,
+                      void                *dst,
+                      size_t              *dst_len)
 {
-	uint8_t *dst = (uint8_t *) out;
-	const uint8_t *dst_orig = dst;
+	uint8_t *dst_new = dst;
 
 #ifdef _OPENMP
-	if (srclen >= OMP_THRESHOLD) {
-		stream_enc_openmp(state, (const uint8_t *) src, srclen, &dst);
+	if (src_len >= OMP_THRESHOLD) {
+		stream_enc_openmp(state, src, src_len, &dst_new);
 	} else
 #endif
 	// Call the architecture-specific codec.
-	codec->enc(state, (const uint8_t *) src, srclen, &dst);
+	codec->enc(state, src, src_len, &dst_new);
 
 	// Calculate the number of bytes written.
-	*outlen = dst - dst_orig;
+	*dst_len = dst_new - (uint8_t *) dst;
 }
 
 void
-base64_stream_encode_final
-	( struct base64_state	*state
-	, char			*out
-	, size_t		*outlen
-	)
+base64_stream_encode_final (struct base64_state *state,
+                            void                *dst,
+                            size_t              *dst_len)
 {
-	uint8_t *o = (uint8_t *)out;
+	uint8_t *d = dst;
 
-	if (state->bytes == 1) {
-		*o++ = base64_table_enc_6bit[state->carry];
-		*o++ = '=';
-		*o++ = '=';
-		*outlen = 3;
-		return;
+	switch (state->bytes) {
+	case 1:
+		*d++ = base64_table_enc_6bit[state->carry];
+		*d++ = '=';
+		*d++ = '=';
+		*dst_len = 3;
+		break;
+
+	case 2:
+		*d++ = base64_table_enc_6bit[state->carry];
+		*d++ = '=';
+		*dst_len = 2;
+		break;
+
+	default:
+		*dst_len = 0;
+		break;
 	}
-	if (state->bytes == 2) {
-		*o++ = base64_table_enc_6bit[state->carry];
-		*o++ = '=';
-		*outlen = 2;
-		return;
-	}
-	*outlen = 0;
 }
 
 void
@@ -98,38 +99,37 @@ base64_stream_decode_init (struct base64_state *state, int flags)
 
 int
 base64_stream_decode (struct base64_state *state,
-                      const char          *src,
-                      size_t               srclen,
-                      char                *out,
-                      size_t              *outlen)
+                      const void          *src,
+                      size_t               src_len,
+                      void                *dst,
+                      size_t              *dst_len)
 {
 	if (codec->avail == false) {
-		*outlen = 0;
+		*dst_len = 0;
 		return -1;
 	}
 
 	bool ret;
-	uint8_t *dst = (uint8_t *) out;
-	const uint8_t *dst_orig = dst;
+	uint8_t *dst_new = dst;
 
 #ifdef _OPENMP
-	if (srclen >= OMP_THRESHOLD) {
-		ret = stream_dec_openmp(state, (const uint8_t *) src, srclen, &dst);
+	if (src_len >= OMP_THRESHOLD) {
+		ret = stream_dec_openmp(state, src, src_len, &dst_new);
 	} else
 #endif
 	// Call the architecture-specific codec.
-	ret = codec->dec(state, (const uint8_t *) src, srclen, &dst);
+	ret = codec->dec(state, src, src_len, &dst_new);
 
 	// Calculate the number of bytes written.
-	*outlen = dst - dst_orig;
+	*dst_len = dst_new - (uint8_t *) dst;
 	return ret ? 1 : 0;
 }
 
 void
-base64_encode (const char *src,
-               size_t      srclen,
-               char       *out,
-               size_t     *outlen,
+base64_encode (const void *src,
+               size_t      src_len,
+               void       *dst,
+               size_t     *dst_len,
                int         flags)
 {
 	size_t tail_len;
@@ -139,20 +139,20 @@ base64_encode (const char *src,
 	base64_stream_encode_init(&state, flags);
 
 	// Feed the whole source buffer to the stream encoder.
-	base64_stream_encode(&state, src, srclen, out, outlen);
+	base64_stream_encode(&state, src, src_len, dst, dst_len);
 
 	// Finalize the stream by writing the remainder and padding characters.
-	base64_stream_encode_final(&state, out + *outlen, &tail_len);
+	base64_stream_encode_final(&state, (uint8_t *) dst + *dst_len, &tail_len);
 
 	// The final output length is the stream length plus the tail.
-	*outlen += tail_len;
+	*dst_len += tail_len;
 }
 
 int
-base64_decode (const char *src,
-               size_t      srclen,
-               char       *out,
-               size_t     *outlen,
+base64_decode (const void *src,
+               size_t      src_len,
+               void       *dst,
+               size_t     *dst_len,
                int         flags)
 {
 	struct base64_state state;
@@ -161,7 +161,7 @@ base64_decode (const char *src,
 	base64_stream_decode_init(&state, flags);
 
 	// Feed the whole source buffer to the stream decoder.
-	const int ret = base64_stream_decode(&state, src, srclen, out, outlen);
+	const int ret = base64_stream_decode(&state, src, src_len, dst, dst_len);
 
 	// If the source buffer does not end on a quad boundary, the input data
 	// was truncated and is considered invalid.
