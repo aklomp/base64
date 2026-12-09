@@ -148,8 +148,12 @@ stream_dec (struct akbase64_state *state,
 		.dst.buf = *dst,
 	};
 
-	// Also make a local copy of the state structure.
-	struct akbase64_state st = *state;
+	// Also make local copies of some state structure members.
+	struct akbase64_state st = {
+		.bytes = state->bytes,
+		.carry = state->carry,
+		.flags = state->flags,
+	};
 
 	// Return false if EOF has been reached and new bytes are incoming.
 	if (st.flags & AKBASE64_FLAG_EOF && p.src.len > 0) {
@@ -286,7 +290,9 @@ stream_dec (struct akbase64_state *state,
 	}
 
 	// Update the state structure with the temporary copy.
-	*state = st;
+	state->bytes = st.bytes;
+	state->carry = st.carry;
+	state->flags = st.flags;
 
 	// If this function returns false to signal a decoding error, it always
 	// means that the stream is considered invalid from here on.

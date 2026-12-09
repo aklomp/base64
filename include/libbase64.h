@@ -2,6 +2,7 @@
 #define LIBBASE64_H
 
 #include <stdbool.h>
+#include <stdint.h>
 #include <stddef.h>
 
 // Platform-dependent symbol visibility macros.
@@ -77,15 +78,6 @@ enum akbase64_arch {
 /* Bitmask that is a bitwise union of all architecture force flags. */
 #define AKBASE64_FLAGS_ARCH_MASK ((1 << 9) - 1)
 
-/* State structure, for internal use. Do not modify its contents directly or
- * rely on any of its values. Use the init functions to initialize it. It is
- * defined publicly only so that the user can statically allocate it. */
-struct akbase64_state {
-	int bytes;
-	int flags;
-	unsigned char carry;
-};
-
 /// Opaque forward declaration of the codec functions, for internal use.
 struct akbase64_codec_fn;
 
@@ -106,6 +98,32 @@ struct akbase64_codec {
 	/// the codec has been compiled in, but the end user's machine lacks
 	/// the required architectural support to actually run it.
 	bool avail;
+};
+
+/// State structure, used internally by the streaming functions to store a
+/// small amount of state between calls. Do not modify this structure's
+/// contents directly, except where noted. Use the stream init functions to
+/// initialize it. The structure is defined publicly mainly to facilitate
+/// static allocation.
+struct akbase64_state {
+
+	/// Pointer to the architecture-specific acceleration codec to use.
+	const struct akbase64_codec *codec;
+
+	/// Size in bytes that the length of a source buffer must have or
+	/// exceed to select an OpenMP codepath (if compiled in). This value
+	/// may be modified by the user.
+	size_t openmp_threshold;
+
+	/// Zero-based index of the next input byte within the input triplet
+	/// (during encoding) or quad (during decoding).
+	uint8_t bytes;
+
+	/// Bits to be carried over from the previous input byte to the next.
+	uint8_t carry;
+
+	/// Internal processing flags.
+	uint32_t flags;
 };
 
 /// Codec structure declarations. These are the codecs built by the library.
