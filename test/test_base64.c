@@ -157,7 +157,7 @@ test_streaming (int flags)
 	char chr[256];
 	char ref[400], enc[400];
 	size_t reflen;
-	struct base64_state state;
+	struct akbase64_state state;
 
 	// Fill array with all characters 0..255:
 	for (int i = 0; i < 256; i++)

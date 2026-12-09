@@ -37,10 +37,10 @@
 /// \retval true  Section successfully decoded.
 /// \retval false A decoding error occurred.
 static bool
-stream_dec_openmp (struct base64_state *state,
-                   const uint8_t       *src,
-                   size_t               src_len,
-                   uint8_t            **dst)
+stream_dec_openmp (struct akbase64_state *state,
+                   const uint8_t         *src,
+                   size_t                 src_len,
+                   uint8_t              **dst)
 {
 	bool result = true;
 	int num_threads;
@@ -56,11 +56,11 @@ stream_dec_openmp (struct base64_state *state,
 
 		// Take a shortcut if the source buffer is too small to align.
 		if (src_len < align) {
-			return codec->fn->dec(state, src, src_len, dst);
+			return state->codec->fn->dec(state, src, src_len, dst);
 		}
 
 		// Align the input to the next quad boundary.
-		if (codec->fn->dec(state, src, align, dst) == false) {
+		if (state->codec->fn->dec(state, src, align, dst) == false) {
 			return false;
 		}
 		src     += align;
@@ -69,7 +69,7 @@ stream_dec_openmp (struct base64_state *state,
 
 	// Must have at least four source bytes to enter the parallel block.
 	if (src_len < 4) {
-		return codec->fn->dec(state, src, src_len, dst);
+		return state->codec->fn->dec(state, src, src_len, dst);
 	}
 
 	// Request a number of threads but not necessarily get them.
@@ -109,7 +109,7 @@ stream_dec_openmp (struct base64_state *state,
 			uint8_t       *slice_dst = *dst + i * slice_len_dst;
 
 			// Feed each input slice to the stream decoder.
-			result = codec->fn->dec(state, slice_src, slice_len_src, &slice_dst);
+			result = state->codec->fn->dec(state, slice_src, slice_len_src, &slice_dst);
 		}
 	}
 
@@ -131,7 +131,7 @@ stream_dec_openmp (struct base64_state *state,
 	state->flags &= ~BASE64_FLAG_DEC_REJECT_PADDING;
 
 	// Decode the remaining bytes.
-	return codec->fn->dec(state, src, src_len, dst);
+	return state->codec->fn->dec(state, src, src_len, dst);
 }
 
 /// Encode a section of Base64 input, using the state variable to restart the
@@ -152,10 +152,10 @@ stream_dec_openmp (struct base64_state *state,
 ///                        free byte after encoding, so that the caller can
 ///                        calculate the number of bytes written.
 static void
-stream_enc_openmp (struct base64_state *state,
-                   const uint8_t       *src,
-                   size_t               src_len,
-                   uint8_t            **dst)
+stream_enc_openmp (struct akbase64_state *state,
+                   const uint8_t         *src,
+                   size_t                 src_len,
+                   uint8_t              **dst)
 {
 	int num_threads;
 	size_t slice_len_src;
@@ -170,12 +170,12 @@ stream_enc_openmp (struct base64_state *state,
 
 		// Take a shortcut if the source buffer is too small to align.
 		if (src_len < align) {
-			codec->fn->enc(state, src, src_len, dst);
+			state->codec->fn->enc(state, src, src_len, dst);
 			return;
 		}
 
 		// Align the input to the next triplet boundary.
-		codec->fn->enc(state, src, align, dst);
+		state->codec->fn->enc(state, src, align, dst);
 		src     += align;
 		src_len -= align;
 	}
@@ -207,7 +207,7 @@ stream_enc_openmp (struct base64_state *state,
 			uint8_t       *slice_dst = *dst + i * slice_len_dst;
 
 			// Feed each input slice to the stream encoder.
-			codec->fn->enc(state, slice_src, slice_len_src, &slice_dst);
+			state->codec->fn->enc(state, slice_src, slice_len_src, &slice_dst);
 		}
 	}
 
@@ -220,5 +220,5 @@ stream_enc_openmp (struct base64_state *state,
 
 	// Encode the remaining bytes. The initial state can be reused because
 	// each thread ended on a triplet boundary.
-	codec->fn->enc(state, src, src_len, dst);
+	state->codec->fn->enc(state, src, src_len, dst);
 }

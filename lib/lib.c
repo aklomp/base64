@@ -6,6 +6,10 @@
 #include "codecs.h"
 #include "env.h"
 
+// Due to the overhead of initializing OpenMP and creating a pool of threads,
+// we require the source buffer length to be larger than a threshold.
+#define OMP_THRESHOLD 20000
+
 // Public codec table.
 const struct akbase64_codec *akbase64_codec_table[] = {
 	[AKBASE64_ARCH_PLAIN]  = &akbase64_codec_plain,
@@ -25,17 +29,11 @@ const struct akbase64_codec *akbase64_codec_table[] = {
 static const struct akbase64_codec *codec;
 
 #ifdef _OPENMP
-
-// Due to the overhead of initializing OpenMP and creating a pool of threads,
-// we require the source buffer length to be larger than a threshold.
-#  define OMP_THRESHOLD 20000
-
-// Conditionally include OpenMP-accelerated codec implementations.
 #  include "lib_openmp.h"
 #endif
 
 void
-base64_stream_encode_init (struct base64_state *state, int flags)
+base64_stream_encode_init (struct akbase64_state *state, int flags)
 {
 	// If any of the arch force flags are set, redo the choice.
 	if (codec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
@@ -46,33 +44,35 @@ base64_stream_encode_init (struct base64_state *state, int flags)
 	state->flags = flags & BASE64_FLAGS_ARCH_MASK;
 	state->bytes = 0;
 	state->carry = 0;
+	state->codec = codec;
+	state->openmp_threshold = OMP_THRESHOLD;
 }
 
 void
-base64_stream_encode (struct base64_state *state,
-                      const void          *src,
-                      size_t               src_len,
-                      void                *dst,
-                      size_t              *dst_len)
+base64_stream_encode (struct akbase64_state *state,
+                      const void            *src,
+                      size_t                 src_len,
+                      void                  *dst,
+                      size_t                *dst_len)
 {
 	uint8_t *dst_new = dst;
 
 #ifdef _OPENMP
-	if (src_len >= OMP_THRESHOLD) {
+	if (src_len >= state->openmp_threshold) {
 		stream_enc_openmp(state, src, src_len, &dst_new);
 	} else
 #endif
 	// Call the architecture-specific codec.
-	codec->fn->enc(state, src, src_len, &dst_new);
+	state->codec->fn->enc(state, src, src_len, &dst_new);
 
 	// Calculate the number of bytes written.
 	*dst_len = dst_new - (uint8_t *) dst;
 }
 
 void
-base64_stream_encode_final (struct base64_state *state,
-                            void                *dst,
-                            size_t              *dst_len)
+base64_stream_encode_final (struct akbase64_state *state,
+                            void                  *dst,
+                            size_t                *dst_len)
 {
 	uint8_t *d = dst;
 
@@ -97,7 +97,7 @@ base64_stream_encode_final (struct base64_state *state,
 }
 
 void
-base64_stream_decode_init (struct base64_state *state, int flags)
+base64_stream_decode_init (struct akbase64_state *state, int flags)
 {
 	// If any of the arch force flags are set, redo the choice.
 	if (codec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
@@ -108,16 +108,18 @@ base64_stream_decode_init (struct base64_state *state, int flags)
 	state->flags = flags & BASE64_FLAGS_ARCH_MASK;
 	state->bytes = 0;
 	state->carry = 0;
+	state->codec = codec;
+	state->openmp_threshold = OMP_THRESHOLD;
 }
 
 int
-base64_stream_decode (struct base64_state *state,
-                      const void          *src,
-                      size_t               src_len,
-                      void                *dst,
-                      size_t              *dst_len)
+base64_stream_decode (struct akbase64_state *state,
+                      const void            *src,
+                      size_t                 src_len,
+                      void                  *dst,
+                      size_t                *dst_len)
 {
-	if (codec->avail == false) {
+	if (state->codec->avail == false) {
 		*dst_len = 0;
 		return -1;
 	}
@@ -126,12 +128,12 @@ base64_stream_decode (struct base64_state *state,
 	uint8_t *dst_new = dst;
 
 #ifdef _OPENMP
-	if (src_len >= OMP_THRESHOLD) {
+	if (src_len >= state->openmp_threshold) {
 		ret = stream_dec_openmp(state, src, src_len, &dst_new);
 	} else
 #endif
 	// Call the architecture-specific codec.
-	ret = codec->fn->dec(state, src, src_len, &dst_new);
+	ret = state->codec->fn->dec(state, src, src_len, &dst_new);
 
 	// Calculate the number of bytes written.
 	*dst_len = dst_new - (uint8_t *) dst;
@@ -146,7 +148,7 @@ base64_encode (const void *src,
                int         flags)
 {
 	size_t tail_len;
-	struct base64_state state;
+	struct akbase64_state state;
 
 	// Initialize the stream state structure.
 	base64_stream_encode_init(&state, flags);
@@ -168,7 +170,7 @@ base64_decode (const void *src,
                size_t     *dst_len,
                int         flags)
 {
-	struct base64_state state;
+	struct akbase64_state state;
 
 	// Initialize the stream state structure.
 	base64_stream_decode_init(&state, flags);

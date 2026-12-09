@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-// Include the public header for `struct base64_state`.
+// Include the public header for `struct akbase64_state`.
 #include "../include/libbase64.h"
 
 // Internal flag definitions. These flags are set inside the `flags' member of
@@ -53,8 +53,8 @@ struct base64_params {
 	} dst;
 };
 
-typedef void (* base64_enc_fn) (struct base64_state *, const uint8_t *, size_t, uint8_t **);
-typedef bool (* base64_dec_fn) (struct base64_state *, const uint8_t *, size_t, uint8_t **);
+typedef void (* base64_enc_fn) (struct akbase64_state *, const uint8_t *, size_t, uint8_t **);
+typedef bool (* base64_dec_fn) (struct akbase64_state *, const uint8_t *, size_t, uint8_t **);
 
 // Internal structure to bundle a codec's decoder and encoder functions.
 struct akbase64_codec_fn {

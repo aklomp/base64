@@ -2,6 +2,7 @@
 #define LIBBASE64_H
 
 #include <stdbool.h>
+#include <stdint.h>
 #include <stddef.h>
 
 // Platform-dependent symbol visibility macros.
@@ -82,15 +83,6 @@ enum akbase64_arch {
 /* Bitmask that is a bitwise union of all architecture force flags. */
 #define BASE64_FLAGS_ARCH_MASK ((1 << 9) - 1)
 
-/* State structure, for internal use. Do not modify its contents directly or
- * rely on any of its values. Use the init functions to initialize it. It is
- * defined publicly only so that the user can statically allocate it. */
-struct base64_state {
-	int bytes;
-	int flags;
-	unsigned char carry;
-};
-
 /// Opaque forward declaration of the codec functions, for internal use.
 struct akbase64_codec_fn;
 
@@ -111,6 +103,30 @@ struct akbase64_codec {
 	/// the codec has been compiled in, but the end user's machine lacks
 	/// the required architectural support to actually run it.
 	bool avail;
+};
+
+/// State structure, used internally by the streaming functions to store a
+/// small amount of state between calls. Do not modify this structure's
+/// contents directly. Use the stream init functions to initialize it. The
+/// structure is defined publicly mainly to facilitate static allocation.
+struct akbase64_state {
+
+	/// Pointer to the architecture-specific acceleration codec to use.
+	const struct akbase64_codec *codec;
+
+	/// Size in bytes that the length of a source buffer must have or
+	/// exceed to select an OpenMP codepath (if compiled in).
+	size_t openmp_threshold;
+
+	/// Zero-based index of the next input byte within the input triplet
+	/// (during encoding) or quad (during decoding).
+	uint8_t bytes;
+
+	/// Bits to be carried over from the previous input byte to the next.
+	uint8_t carry;
+
+	/// Internal processing flags.
+	uint32_t flags;
 };
 
 /// Codec structure declarations. These are the codecs built by the library.
@@ -146,8 +162,8 @@ base64_encode (const void *src,
 /* Call this before calling base64_stream_encode() to init the state. See above
  * for `flags`; set to 0 for default operation: */
 BASE64_EXPORT extern void
-base64_stream_encode_init (struct base64_state *state,
-                           int                  flags);
+base64_stream_encode_init (struct akbase64_state *state,
+                           int                    flags);
 
 /* Encodes the block of data of given length at `src`, into the buffer at
  * `out`. Caller is responsible for allocating a large enough out-buffer; it
@@ -155,20 +171,20 @@ base64_stream_encode_init (struct base64_state *state,
  * the number of new bytes written into `outlen` (which is set to zero when the
  * function starts). Does not zero-terminate or finalize the output. */
 BASE64_EXPORT extern void
-base64_stream_encode (struct base64_state *state,
-                      const void          *src,
-                      size_t               src_len,
-                      void                *dst,
-                      size_t              *dst_len);
+base64_stream_encode (struct akbase64_state *state,
+                      const void            *src,
+                      size_t                 src_len,
+                      void                  *dst,
+                      size_t                *dst_len);
 
 /* Finalizes the output begun by previous calls to `base64_stream_encode()`.
  * Adds the required end-of-stream markers if appropriate. `outlen` is modified
  * and will contain the number of new bytes written at `out` (which will quite
  * often be zero). */
 BASE64_EXPORT extern void
-base64_stream_encode_final (struct base64_state *state,
-                            void                *dst,
-                            size_t              *dst_len);
+base64_stream_encode_final (struct akbase64_state *state,
+                            void                  *dst,
+                            size_t                *dst_len);
 
 /* Wrapper function to decode a plain string of given length. Output is written
  * to *out without trailing zero. Output length in bytes is written to *outlen.
@@ -184,8 +200,8 @@ base64_decode (const void *src,
 /* Call this before calling base64_stream_decode() to init the state. See above
  * for `flags`; set to 0 for default operation: */
 BASE64_EXPORT extern void
-base64_stream_decode_init (struct base64_state *state,
-                           int                  flags);
+base64_stream_decode_init (struct akbase64_state *state,
+                           int                    flags);
 
 /* Decodes the block of data of given length at `src`, into the buffer at
  * `out`. Caller is responsible for allocating a large enough out-buffer; it
@@ -196,11 +212,11 @@ base64_stream_decode_init (struct base64_state *state,
  * Returns -1 if the chosen codec is not included in the current build. Used by
  * the test harness to check whether a codec is available for testing. */
 BASE64_EXPORT extern int
-base64_stream_decode (struct base64_state *state,
-                      const void          *src,
-                      size_t               src_len,
-                      void                *dst,
-                      size_t              *dst_len);
+base64_stream_decode (struct akbase64_state *state,
+                      const void            *src,
+                      size_t                 src_len,
+                      void                  *dst,
+                      size_t                *dst_len);
 
 #ifdef __cplusplus
 }

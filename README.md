@@ -257,10 +257,8 @@ The buffer in `dst` has been allocated by the caller and is at least 4/3 the siz
 #### base64_stream_encode_init
 
 ```c
-void base64_stream_encode_init
-    ( struct base64_state  *state
-    , int                   flags
-    ) ;
+void base64_stream_encode_init (struct akbase64_state *state,
+                                int                    flags);
 ```
 
 Call this before calling `base64_stream_encode()` to init the state.
@@ -268,13 +266,11 @@ Call this before calling `base64_stream_encode()` to init the state.
 #### base64_stream_encode
 
 ```c
-void base64_stream_encode
-    ( struct base64_state  *state
-    , const void           *src
-    , size_t                src_len
-    , void                 *dst
-    , size_t               *dst_len
-    ) ;
+void base64_stream_encode (struct akbase64_state *state,
+                           const void            *src,
+                           size_t                 src_len,
+                           void                  *dst,
+                           size_t                *dst_len);
 ```
 
 Encodes the block of data of given length at `src`, into the buffer at `dst`.
@@ -285,11 +281,9 @@ Does not zero-terminate or finalize the output.
 #### base64_stream_encode_final
 
 ```c
-void base64_stream_encode_final
-    ( struct base64_state  *state
-    , char                 *dst
-    , size_t               *dst_len
-    ) ;
+void base64_stream_encode_final (struct akbase64_state *state,
+                                 char                  *dst,
+                                 size_t                *dst_len);
 ```
 
 Finalizes the output begun by previous calls to `base64_stream_encode()`.
@@ -319,10 +313,8 @@ Returns `-1` if the chosen codec is not included in the current build.
 #### base64_stream_decode_init
 
 ```c
-void base64_stream_decode_init
-    ( struct base64_state  *state
-    , int                   flags
-    ) ;
+void base64_stream_decode_init (struct akbase64_state *state,
+                                int                    flags);
 ```
 
 Call this before calling `base64_stream_decode()` to init the state.
@@ -330,13 +322,11 @@ Call this before calling `base64_stream_decode()` to init the state.
 #### base64_stream_decode
 
 ```c
-int base64_stream_decode
-    ( struct base64_state  *state
-    , const void           *src
-    , size_t                src_len
-    , void                 *dst
-    , size_t               *dst_len
-    ) ;
+int base64_stream_decode (struct akbase64_state *state,
+                          const void            *src,
+                          size_t                 src_len,
+                          void                  *dst,
+                          size_t                *dst_len);
 ```
 
 Decodes the block of data of given length at `src`, into the buffer at `dst`.
@@ -382,7 +372,7 @@ int main (void)
 {
 	size_t nread, nout;
 	char buf[12000], out[16000];
-	struct base64_state state;
+	struct akbase64_state state;
 
 	// Initialize stream encoder:
 	base64_stream_encode_init(&state, 0);
