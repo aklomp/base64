@@ -3,38 +3,34 @@
 
 #include <stddef.h>	/* size_t */
 
-
+// Platform-dependent symbol visibility macros.
 #if defined(_WIN32) || defined(__CYGWIN__)
-#define BASE64_SYMBOL_IMPORT __declspec(dllimport)
-#define BASE64_SYMBOL_EXPORT __declspec(dllexport)
-#define BASE64_SYMBOL_PRIVATE
-
+#  define BASE64_SYMBOL_IMPORT   __declspec(dllimport)
+#  define BASE64_SYMBOL_EXPORT   __declspec(dllexport)
+#  define BASE64_SYMBOL_PRIVATE
 #elif __GNUC__ >= 4
-#define BASE64_SYMBOL_IMPORT   __attribute__ ((visibility ("default")))
-#define BASE64_SYMBOL_EXPORT   __attribute__ ((visibility ("default")))
-#define BASE64_SYMBOL_PRIVATE  __attribute__ ((visibility ("hidden")))
-
+#  define BASE64_SYMBOL_IMPORT   __attribute__ ((visibility ("default")))
+#  define BASE64_SYMBOL_EXPORT   __attribute__ ((visibility ("default")))
+#  define BASE64_SYMBOL_PRIVATE  __attribute__ ((visibility ("hidden")))
 #else
-#define BASE64_SYMBOL_IMPORT
-#define BASE64_SYMBOL_EXPORT
-#define BASE64_SYMBOL_PRIVATE
+#  define BASE64_SYMBOL_IMPORT
+#  define BASE64_SYMBOL_EXPORT
+#  define BASE64_SYMBOL_PRIVATE
 #endif
 
+// Assign visibility macros depending on the library's build mode (static
+// archive or shared library).
 #if defined(BASE64_STATIC_DEFINE)
-#define BASE64_EXPORT
-#define BASE64_NO_EXPORT
-
+#  define BASE64_EXPORT
+#  define BASE64_NO_EXPORT
 #else
-#if defined(BASE64_EXPORTS) // defined if we are building the shared library
-#define BASE64_EXPORT BASE64_SYMBOL_EXPORT
-
-#else
-#define BASE64_EXPORT BASE64_SYMBOL_IMPORT
+#  if defined(BASE64_EXPORTS) // defined if we are building the shared library
+#    define BASE64_EXPORT BASE64_SYMBOL_EXPORT
+#  else
+#    define BASE64_EXPORT BASE64_SYMBOL_IMPORT
+#  endif
+#  define BASE64_NO_EXPORT BASE64_SYMBOL_PRIVATE
 #endif
-
-#define BASE64_NO_EXPORT BASE64_SYMBOL_PRIVATE
-#endif
-
 
 #ifdef __cplusplus
 extern "C" {
