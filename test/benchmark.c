@@ -170,7 +170,7 @@ timediff_sec (base64_timespec *start, base64_timespec *end)
 #endif
 
 static void
-codec_bench_enc (struct buffers *b, const struct bufsize *bs, const char *name, unsigned int flags)
+codec_bench_enc (struct buffers *b, const struct bufsize *bs, const struct akbase64_codec *codec)
 {
 	float timediff, fastest = -1.0f;
 	base64_timespec start, end;
@@ -183,8 +183,9 @@ codec_bench_enc (struct buffers *b, const struct bufsize *bs, const char *name, 
 
 		// Timing loop, use batches to increase timer resolution:
 		base64_gettime(&start);
-		for (int j = bs->batch; j; j--)
-			base64_encode(b->reg, b->regsz, b->enc, &b->encsz, flags);
+		for (int j = bs->batch; j; j--) {
+			akbase64_encode(b->reg, b->regsz, b->enc, &b->encsz, codec);
+		}
 		base64_gettime(&end);
 
 		// Calculate average time of batch:
@@ -195,11 +196,11 @@ codec_bench_enc (struct buffers *b, const struct bufsize *bs, const char *name, 
 			fastest = timediff;
 	}
 
-	printf("%s\tencode\t%.02f MB/sec\n", name, bytes_to_mb(b->regsz) / fastest);
+	printf("%s\tencode\t%.02f MB/sec\n", codec->name, bytes_to_mb(b->regsz) / fastest);
 }
 
 static void
-codec_bench_dec (struct buffers *b, const struct bufsize *bs, const char *name, unsigned int flags)
+codec_bench_dec (struct buffers *b, const struct bufsize *bs, const struct akbase64_codec *codec)
 {
 	float timediff, fastest = -1.0f;
 	base64_timespec start, end;
@@ -212,8 +213,9 @@ codec_bench_dec (struct buffers *b, const struct bufsize *bs, const char *name, 
 
 		// Timing loop, use batches to increase timer resolution:
 		base64_gettime(&start);
-		for (int j = bs->batch; j; j--)
-			base64_decode(b->enc, b->encsz, b->reg, &b->regsz, flags);
+		for (int j = bs->batch; j; j--) {
+			akbase64_decode(b->enc, b->encsz, b->reg, &b->regsz, codec);
+		}
 		base64_gettime(&end);
 
 		// Calculate average time of batch:
@@ -224,14 +226,14 @@ codec_bench_dec (struct buffers *b, const struct bufsize *bs, const char *name, 
 			fastest = timediff;
 	}
 
-	printf("%s\tdecode\t%.02f MB/sec\n", name, bytes_to_mb(b->encsz) / fastest);
+	printf("%s\tdecode\t%.02f MB/sec\n", codec->name, bytes_to_mb(b->encsz) / fastest);
 }
 
 static void
-codec_bench (struct buffers *b, const struct bufsize *bs, const char *name, unsigned int flags)
+codec_bench (struct buffers *b, const struct bufsize *bs, const struct akbase64_codec *codec)
 {
-	codec_bench_enc(b, bs, name, flags);
-	codec_bench_dec(b, bs, name, flags);
+	codec_bench_enc(b, bs, codec);
+	codec_bench_dec(b, bs, codec);
 }
 
 int
@@ -271,10 +273,12 @@ main (void)
 			sizes[i].label, sizes[i].repeat, sizes[i].batch);
 
 		// Loop over all codecs:
-		for (size_t j = 0; codecs[j]; j++) {
-			int flags = codec_supported(j);
-			if (flags)
-				codec_bench(&b, &sizes[i], codecs[j], flags);
+		for (size_t j = 0; j < AKBASE64_ARCH_count; j++) {
+			const struct akbase64_codec *codec = akbase64_codec_table[j];
+
+			if (codec_supported(codec)) {
+				codec_bench(&b, &sizes[i], codec);
+			}
 		}
 	}
 
