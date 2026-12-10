@@ -4,7 +4,8 @@
 #include <omp.h>
 
 // This code makes some assumptions on the implementation of
-// base64_stream_encode_init(), base64_stream_encode() and base64_stream_decode().
+// akbase64_stream_encode_init(), base64_stream_encode() and
+// base64_stream_decode().
 // Basically these assumptions boil down to that when breaking the src into
 // parts, out parts can be written without side effects.
 // This is met when:

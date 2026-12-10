@@ -65,24 +65,6 @@ enum akbase64_arch {
 	AKBASE64_ARCH_count
 };
 
-/* These are the flags that can be passed in the `flags` argument. The values
- * below force the use of a given codec, even if that codec is a no-op in the
- * current build. Used in testing. Set to 0 for the default behavior, which is
- * runtime feature detection on x86, a compile-time fixed codec on ARM, and
- * the plain codec on other platforms: */
-#define BASE64_FORCE_AVX2	(1 << 0)
-#define BASE64_FORCE_NEON32	(1 << 1)
-#define BASE64_FORCE_NEON64	(1 << 2)
-#define BASE64_FORCE_PLAIN	(1 << 3)
-#define BASE64_FORCE_SSSE3	(1 << 4)
-#define BASE64_FORCE_SSE41	(1 << 5)
-#define BASE64_FORCE_SSE42	(1 << 6)
-#define BASE64_FORCE_AVX	(1 << 7)
-#define BASE64_FORCE_AVX512	(1 << 8)
-
-/* Bitmask that is a bitwise union of all architecture force flags. */
-#define BASE64_FLAGS_ARCH_MASK ((1 << 9) - 1)
-
 /// Opaque forward declaration of the codec functions, for internal use.
 struct akbase64_codec_fn;
 
@@ -126,7 +108,7 @@ struct akbase64_state {
 	uint8_t carry;
 
 	/// Internal processing flags.
-	uint32_t flags;
+	uint8_t flags;
 };
 
 /// Codec structure declarations. These are the codecs built by the library.
@@ -148,22 +130,75 @@ BASE64_EXPORT extern const struct akbase64_codec akbase64_codec_ssse3;
 BASE64_EXPORT extern const struct akbase64_codec *
 akbase64_codec_table[];
 
-/* Wrapper function to encode a plain string of given length. Output is written
- * to *out without trailing zero. Output length in bytes is written to *outlen.
- * The buffer in `out` has been allocated by the caller and is at least 4/3 the
- * size of the input. See above for `flags`; set to 0 for default operation: */
-BASE64_EXPORT extern void
-base64_encode (const void *src,
-               size_t      src_len,
-               void       *dst,
-               size_t     *dst_len,
-               int         flags);
+/// Perform runtime feature detection to choose an appropriate acceleration
+/// codec. Appropriate means that the codec is both available (has been
+/// compiled in) and has the best performance on the runtime system. The user
+/// can cache the returned pointer and use it directly in subsequent calls to
+/// this library.
+///
+/// Use of this function is discouraged as the built-in feature detection is
+/// fairly rudimentary. It is the area where most bugs are found. The user is
+/// encouraged to perform their own feature detection at the application level,
+/// and call the library with one of the predefined codec structures.
+///
+/// \return Valid pointer to an appropriate acceleration codec.
+BASE64_EXPORT extern const struct akbase64_codec *
+akbase64_codec_choose (void);
 
-/* Call this before calling base64_stream_encode() to init the state. See above
- * for `flags`; set to 0 for default operation: */
+/// Base64-encode a given source buffer of a given length into the given
+/// destination buffer, and report the number of bytes written.
+///
+/// \param[in]  src     Pointer to the source buffer.
+/// \param[in]  src_len Length of the source buffer in bytes.
+/// \param[out] dst     Pointer to the destination buffer, allocated by the
+///                     caller. The length of the buffer should be at least 4/3
+///                     the length of the source buffer, rounded upwards to the
+///                     next multiple of four.
+/// \param[out] dst_len Number of bytes written to the destination buffer.
+/// \param[in]  codec   Pointer to one of the predefined acceleration codec
+///                     structures, or NULL to perform runtime feature
+///                     detection. (Discouraged, see akbase64_codec_choose.)
 BASE64_EXPORT extern void
-base64_stream_encode_init (struct akbase64_state *state,
-                           int                    flags);
+akbase64_encode (const void                  *src,
+                 size_t                       src_len,
+                 void                        *dst,
+                 size_t                      *dst_len,
+                 const struct akbase64_codec *codec);
+
+/// Base64-decode a given source buffer of a given length into the given
+/// destination buffer, and report the number of bytes written. The source data
+/// is checked for validity, meaning that all characters are checked to see if
+/// they belong to the Base64 alphabet, and any errors are reported.
+///
+/// \param[in]  src     Pointer to the source buffer.
+/// \param[in]  src_len Length of the source buffer in bytes.
+/// \param[out] dst     Pointer to the destination buffer, allocated by the
+///                     caller. The length of the buffer should be at least 3/4
+///                     the length of the source buffer.
+/// \param[out] dst_len Number of bytes written to the destination buffer.
+/// \param[in]  codec   Pointer to one of the predefined acceleration codec
+///                     structures, or NULL to perform runtime feature
+///                     detection. (Discouraged, see akbase64_codec_choose.)
+///
+/// \retval -1 The chosen codec is not compiled in (inactive).
+/// \retval  0 A decoding error occurred.
+/// \retval  1 Decoding was successful.
+BASE64_EXPORT extern int
+akbase64_decode (const void                  *src,
+                 size_t                       src_len,
+                 void                        *dst,
+                 size_t                      *dst_len,
+                 const struct akbase64_codec *codec);
+
+/// Initialize the state structure before starting a stream encoding operation.
+///
+/// \param[out] state Pointer to the state structure to initialize.
+/// \param[in]  codec Pointer to one of the predefined acceleration codec
+///                   structures, or NULL to perform runtime feature detection.
+///                   (Discouraged, see akbase64_codec_choose).
+BASE64_EXPORT extern void
+akbase64_stream_encode_init (struct akbase64_state       *state,
+                             const struct akbase64_codec *codec);
 
 /* Encodes the block of data of given length at `src`, into the buffer at
  * `out`. Caller is responsible for allocating a large enough out-buffer; it
@@ -186,22 +221,15 @@ base64_stream_encode_final (struct akbase64_state *state,
                             void                  *dst,
                             size_t                *dst_len);
 
-/* Wrapper function to decode a plain string of given length. Output is written
- * to *out without trailing zero. Output length in bytes is written to *outlen.
- * The buffer in `out` has been allocated by the caller and is at least 3/4 the
- * size of the input. See above for `flags`, set to 0 for default operation: */
-BASE64_EXPORT extern int
-base64_decode (const void *src,
-               size_t      src_len,
-               void       *dst,
-               size_t     *dst_len,
-               int         flags);
-
-/* Call this before calling base64_stream_decode() to init the state. See above
- * for `flags`; set to 0 for default operation: */
+/// Initialize the state structure before starting a stream decoding operation.
+///
+/// \param[out] state Pointer to the state structure to initialize.
+/// \param[in]  codec Pointer to one of the predefined acceleration codec
+///                   structures, or NULL to perform runtime feature detection.
+///                   (Discouraged, see akbase64_codec_choose).
 BASE64_EXPORT extern void
-base64_stream_decode_init (struct akbase64_state *state,
-                           int                    flags);
+akbase64_stream_decode_init (struct akbase64_state       *state,
+                             const struct akbase64_codec *codec);
 
 /* Decodes the block of data of given length at `src`, into the buffer at
  * `out`. Caller is responsible for allocating a large enough out-buffer; it

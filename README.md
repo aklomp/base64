@@ -237,16 +237,14 @@ Set `flags` to `0` for the default behavior, which is runtime feature detection 
 
 ### Encoding
 
-#### base64_encode
+#### akbase64_encode
 
 ```c
-void base64_encode
-    ( const void  *src
-    , size_t       src_len
-    , void        *dst
-    , size_t      *dst_len
-    , int          flags
-    ) ;
+void akbase64_encode (const void *src,
+                      size_t      src_len,
+                      void       *dst,
+                      size_t     *dst_len,
+                      int         flags);
 ```
 
 Wrapper function to encode a plain string of given length.
@@ -254,11 +252,11 @@ Output is written to `dst` without trailing zero.
 Output length in bytes is written to `dst_len`.
 The buffer in `dst` has been allocated by the caller and is at least 4/3 the size of the input.
 
-#### base64_stream_encode_init
+#### akbase64_stream_encode_init
 
 ```c
-void base64_stream_encode_init (struct akbase64_state *state,
-                                int                    flags);
+void akbase64_stream_encode_init (struct akbase64_state *state,
+                                  int                    flags);
 ```
 
 Call this before calling `base64_stream_encode()` to init the state.
@@ -292,16 +290,14 @@ Adds the required end-of-stream markers if appropriate.
 
 ### Decoding
 
-#### base64_decode
+#### akbase64_decode
 
 ```c
-int base64_decode
-    ( const void  *src
-    , size_t       src_len
-    , void        *dst
-    , size_t      *dst_len
-    , int          flags
-    ) ;
+int akbase64_decode (const void *src,
+                     size_t      src_len,
+                     void       *dst,
+                     size_t     *dst_len,
+                     int         flags);
 ```
 
 Wrapper function to decode a plain string of given length.
@@ -353,7 +349,7 @@ int main (void)
 	size_t src_len = sizeof(src) - 1;
 	size_t dst_len;
 
-	base64_encode(src, src_len, dst, &dst_len, 0);
+	akbase64_encode(src, src_len, dst, &dst_len, 0);
 
 	fwrite(dst, dst_len, 1, stdout);
 
@@ -374,8 +370,8 @@ int main (void)
 	char buf[12000], out[16000];
 	struct akbase64_state state;
 
-	// Initialize stream encoder:
-	base64_stream_encode_init(&state, 0);
+	// Initialize the stream encoder state.
+	akbase64_stream_encode_init(&state, 0);
 
 	// Read contents of stdin into buffer:
 	while ((nread = fread(buf, 1, sizeof(buf), stdin)) > 0) {

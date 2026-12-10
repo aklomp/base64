@@ -1,6 +1,7 @@
 akbase64_codec_avx
 akbase64_codec_avx2
 akbase64_codec_avx512
+akbase64_codec_choose
 akbase64_codec_neon32
 akbase64_codec_neon64
 akbase64_codec_plain
@@ -8,10 +9,10 @@ akbase64_codec_sse41
 akbase64_codec_sse42
 akbase64_codec_ssse3
 akbase64_codec_table
-base64_encode
-base64_stream_encode
-base64_stream_encode_init
-base64_stream_encode_final
-base64_decode
+akbase64_decode
+akbase64_encode
+akbase64_stream_decode_init
+akbase64_stream_encode_init
 base64_stream_decode
-base64_stream_decode_init
+base64_stream_encode
+base64_stream_encode_final
