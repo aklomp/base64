@@ -5,17 +5,17 @@
 
 // This code makes some assumptions on the implementation of
 // akbase64_stream_encode_init(), base64_stream_encode() and
-// base64_stream_decode().
+// akbase64_stream_decode().
 // Basically these assumptions boil down to that when breaking the src into
 // parts, out parts can be written without side effects.
 // This is met when:
-// 1) base64_stream_encode() and base64_stream_decode() don't use globals;
+// 1) base64_stream_encode() and akbase64_stream_decode() don't use globals;
 // 2) the shared buffers src and dst are not read or written outside of the
 //    bounds of their parts, i.e.  when base64_stream_encode() reads a multiple
 //    of 3 bytes, it must write no more then a multiple of 4 bytes, not even
 //    temporarily;
 // 3) the state flag can be discarded after base64_stream_encode() and
-//    base64_stream_decode() on the parts.
+//    akbase64_stream_decode() on the parts.
 
 /// Decode a section of Base64 input, using the state variable to restart the
 /// decoder state machine from where the last call stopped. Accelerate the

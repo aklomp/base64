@@ -180,10 +180,11 @@ akbase64_encode (const void                  *src,
 ///                     structures, or NULL to perform runtime feature
 ///                     detection. (Discouraged, see akbase64_codec_choose.)
 ///
-/// \retval -1 The chosen codec is not compiled in (inactive).
-/// \retval  0 A decoding error occurred.
-/// \retval  1 Decoding was successful.
-BASE64_EXPORT extern int
+/// \retval true  Decoding was successful.
+/// \retval false A decoding error occurred. This can mean that a character was
+///               encountered that is not in the Base64 alphabet, or that the
+///               stream does not end on a 4-byte boundary.
+BASE64_EXPORT extern bool
 akbase64_decode (const void                  *src,
                  size_t                       src_len,
                  void                        *dst,
@@ -231,20 +232,42 @@ BASE64_EXPORT extern void
 akbase64_stream_decode_init (struct akbase64_state       *state,
                              const struct akbase64_codec *codec);
 
-/* Decodes the block of data of given length at `src`, into the buffer at
- * `out`. Caller is responsible for allocating a large enough out-buffer; it
- * must be at least 3/4 the size of the in-buffer, but take some margin. Places
- * the number of new bytes written into `outlen` (which is set to zero when the
- * function starts). Does not zero-terminate the output. Returns 1 if all is
- * well, and 0 if a decoding error was found, such as an invalid character.
- * Returns -1 if the chosen codec is not included in the current build. Used by
- * the test harness to check whether a codec is available for testing. */
-BASE64_EXPORT extern int
-base64_stream_decode (struct akbase64_state *state,
-                      const void            *src,
-                      size_t                 src_len,
-                      void                  *dst,
-                      size_t                *dst_len);
+/// Base64-decode a given source buffer of a given length into the given
+/// destination buffer, and report the number of bytes written by this call.
+/// This function works on streams, which means that the user can feed it a
+/// source buffer in incremental blocks, and get back an incremental block of
+/// output data. The function remembers its state between calls and can
+/// continue from where the previous call stopped.
+/// Note that the function does *not* remember its position in the destination
+/// buffer between calls. The user is responsible for updating the destination
+/// pointer between calls. This is a deliberate design decision that allows
+/// things like parallellized decoding, or decoding to the same output buffer.
+///
+/// \param[in,out] state   Pointer to the state structure, which must be
+///                        initialized before the first call to this function
+///                        and be passed unmodified to subsequent calls.
+/// \param[in]     src     Pointer to the source buffer.
+/// \param[in]     src_len Length of the source buffer in bytes.
+/// \param[out]    dst     Pointer to the destination buffer, more specifically
+///                        to the first byte to be written by this function in
+///                        this call. The user is responsible for updating
+///                        (usually by incrementing) the destination buffer
+///                        pointer between calls to this function. The length
+///                        of the buffer should be at least 3/4 of the length
+///                        of the source buffer.
+/// \param[out]    dst_len Number of bytes written to the destination buffer by
+///                        this function call. Note that this is *not* the
+///                        *total* number of bytes written for the stream.
+///
+/// \retval true  Decoding was successful.
+/// \retval false A decoding error occurred: a character was encountered that
+///               is not in the Base64 alphabet.
+BASE64_EXPORT extern bool
+akbase64_stream_decode (struct akbase64_state *state,
+                        const void            *src,
+                        size_t                 src_len,
+                        void                  *dst,
+                        size_t                *dst_len);
 
 #ifdef __cplusplus
 }

@@ -444,8 +444,8 @@ decode (const struct config *config, struct buffer *buf)
 			}
 
 			// Decode the chunk into the raw buffer.
-			if (base64_stream_decode(&state, start, len,
-			                         outbuf, &outlen) == 0) {
+			if (!akbase64_stream_decode(&state, start, len,
+			                            outbuf, &outlen)) {
 				fprintf(stderr, "%s: %s: decoding error\n",
 				        config->name, config->file);
 				return false;

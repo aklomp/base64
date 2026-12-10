@@ -123,18 +123,13 @@ akbase64_stream_decode_init (struct akbase64_state       *state,
 	state->flags = 0;
 }
 
-int
-base64_stream_decode (struct akbase64_state *state,
-                      const void            *src,
-                      size_t                 src_len,
-                      void                  *dst,
-                      size_t                *dst_len)
+bool
+akbase64_stream_decode (struct akbase64_state *state,
+                        const void            *src,
+                        size_t                 src_len,
+                        void                  *dst,
+                        size_t                *dst_len)
 {
-	if (state->codec->avail == false) {
-		*dst_len = 0;
-		return -1;
-	}
-
 	bool ret;
 	uint8_t *dst_new = dst;
 
@@ -148,7 +143,7 @@ base64_stream_decode (struct akbase64_state *state,
 
 	// Calculate the number of bytes written.
 	*dst_len = dst_new - (uint8_t *) dst;
-	return ret ? 1 : 0;
+	return ret;
 }
 
 void
@@ -174,7 +169,7 @@ akbase64_encode (const void                  *src,
 	*dst_len += tail_len;
 }
 
-int
+bool
 akbase64_decode (const void                  *src,
                  size_t                       src_len,
                  void                        *dst,
@@ -188,13 +183,15 @@ akbase64_decode (const void                  *src,
 	akbase64_stream_decode_init(&state, codec);
 
 	// Feed the whole source buffer to the stream decoder.
-	const int ret = base64_stream_decode(&state, src, src_len, dst, dst_len);
+	if (!akbase64_stream_decode(&state, src, src_len, dst, dst_len)) {
+		return false;
+	}
 
 	// If the source buffer does not end on a quad boundary, the input data
 	// was truncated and is considered invalid.
-	if (ret && (state.bytes == 0)) {
-		return ret;
+	if (state.bytes != 0) {
+		return false;
 	}
 
-	return 0;
+	return true;
 }
