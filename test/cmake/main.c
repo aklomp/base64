@@ -14,7 +14,7 @@ main (void)
 	    memcmp(encoded, expected, encoded_size) != 0) {
 		return 1;
 	}
-	if (akbase64_decode(encoded, encoded_size, decoded, &decoded_size, NULL) != 1) {
+	if (!akbase64_decode(encoded, encoded_size, decoded, &decoded_size, NULL)) {
 		return 1;
 	}
 	return decoded_size != sizeof(input) - 1 ||

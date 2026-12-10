@@ -326,18 +326,17 @@ Adds the required end-of-stream markers if appropriate.
 #### akbase64_decode
 
 ```c
-int akbase64_decode (const void                  *src,
-                     size_t                       src_len,
-                     void                        *dst,
-                     size_t                      *dst_len,
-                     const struct akbase64_codec *codec);
+bool akbase64_decode (const void                  *src,
+                      size_t                       src_len,
+                      void                        *dst,
+                      size_t                      *dst_len,
+                      const struct akbase64_codec *codec);
 ```
 
 Wrapper function to decode a plain string of given length.
 Output is written to `dst` without trailing zero. Output length in bytes is written to `dst_len`.
 The buffer in `dst` has been allocated by the caller and is at least 3/4 the size of the input.
-Returns `1` for success, and `0` when a decode error has occured due to invalid input.
-Returns `-1` if the chosen codec is not included in the current build.
+Returns `true` for success, and `false` when a decode error has occured due to invalid input.
 
 #### akbase64_stream_decode_init
 
@@ -351,20 +350,18 @@ Call this before calling `akbase64_stream_decode()` to init the state.
 #### akbase64_stream_decode
 
 ```c
-int akbase64_stream_decode (struct akbase64_state *state,
-                            const void            *src,
-                            size_t                 src_len,
-                            void                  *dst,
-                            size_t                *dst_len);
+bool akbase64_stream_decode (struct akbase64_state *state,
+                             const void            *src,
+                             size_t                 src_len,
+                             void                  *dst,
+                             size_t                *dst_len);
 ```
 
 Decodes the block of data of given length at `src`, into the buffer at `dst`.
 Caller is responsible for allocating a large enough destination buffer; it must be at least 3/4 the size of the source buffer, but take some margin.
 Places the number of new bytes written into `dst_len` (which is set to zero when the function starts).
 Does not zero-terminate the output.
-Returns 1 if all is well, and 0 if a decoding error was found, such as an invalid character.
-Returns -1 if the chosen codec is not included in the current build.
-Used by the test harness to check whether a codec is available for testing.
+Returns `true` if all is well, and `false` if a decoding error was found, such as an invalid character.
 
 ## Examples
 
