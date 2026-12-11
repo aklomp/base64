@@ -182,3 +182,92 @@ dec_openmp (const char *src,
 	*dst_len = (last_dst - dst) + last_len;
 	return 1;
 }
+
+/// Encode a section of Base64 input, using the state variable to restart the
+/// encoder state machine from where the last call stopped. Accelerate the
+/// encoding by parallellizing it over multiple threads with OpenMP.
+///
+/// This function should generally only be called with buffers larger than a
+/// given threshold, because there is a significant startup cost to setting up
+/// the OpenMP threads. However, to make testing easier, this function accepts
+/// buffers of all lengths.
+///
+/// \param[in,out] state   Valid pointer to the encoder's state structure.
+/// \param[in]     src     Valid pointer to the source buffer.
+/// \param[in]     src_len Length of the source buffer in bytes.
+/// \param[in,out] dst     Valid pointer to the pointer to the destination
+///                        buffer. The pointer to the destination buffer (owned
+///                        by the caller) will be updated to point to the next
+///                        free byte after encoding, so that the caller can
+///                        calculate the number of bytes written.
+static void
+stream_enc_openmp (struct base64_state *state,
+                   const uint8_t       *src,
+                   size_t               src_len,
+                   uint8_t            **dst)
+{
+	int num_threads;
+	size_t slice_len_src;
+	size_t slice_len_dst;
+
+	// If the encoding state is not on the first byte of an input triplet,
+	// then first try to encode up to the next triplet boundary.
+	if (state->bytes != 0) {
+
+		// Number of bytes to process until the input is aligned.
+		const size_t align = 3 - state->bytes;
+
+		// Take a shortcut if the source buffer is too small to align.
+		if (src_len < align) {
+			codec->enc(state, src, src_len, dst);
+			return;
+		}
+
+		// Align the input to the next triplet boundary.
+		codec->enc(state, src, align, dst);
+		src     += align;
+		src_len -= align;
+	}
+
+	// Request a number of threads but not necessarily get them.
+	#pragma omp parallel
+	{
+		// Get the number of threads used from one thread only,
+		// as num_threads is a shared var.
+		#pragma omp single
+		{
+			num_threads = omp_get_num_threads();
+
+			// Split the input string into num_threads parts, each
+			// part a multiple of 3 bytes (a triplet).
+			const size_t slice_triplets = src_len / (num_threads * 3);
+
+			// Each input triplet generates 4 bytes of output.
+			slice_len_src = slice_triplets * 3;
+			slice_len_dst = slice_triplets * 4;
+		}
+
+		// Single has an implicit barrier for all threads to wait here
+		// for the above to complete. Each thread gets a private copy
+		// of the initialized state structure.
+		#pragma omp for firstprivate(state) schedule(static,1)
+		for (int i = 0; i < num_threads; i++) {
+			const uint8_t *slice_src =  src + i * slice_len_src;
+			uint8_t       *slice_dst = *dst + i * slice_len_dst;
+
+			// Feed each input slice to the stream encoder.
+			codec->enc(state, slice_src, slice_len_src, &slice_dst);
+		}
+	}
+
+	// Consume the thread slices from the source buffer.
+	src     += num_threads * slice_len_src;
+	src_len -= num_threads * slice_len_src;
+
+	// Add the thread slices to the destination buffer.
+	*dst += num_threads * slice_len_dst;
+
+	// Encode the remaining bytes. The initial state can be reused because
+	// each thread ended on a triplet boundary.
+	codec->enc(state, src, src_len, dst);
+}

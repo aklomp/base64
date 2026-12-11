@@ -6,6 +6,11 @@
 #include "codecs.h"
 #include "env.h"
 
+// These static function pointers are initialized once when the library is
+// first used, and remain in use for the remaining lifetime of the program.
+// The idea being that CPU features don't change at runtime.
+static const struct base64_codec *codec;
+
 #ifdef _OPENMP
 
 // Due to the overhead of initializing OpenMP and creating a pool of threads,
@@ -15,11 +20,6 @@
 // Conditionally include OpenMP-accelerated codec implementations.
 #  include "lib_openmp.h"
 #endif
-
-// These static function pointers are initialized once when the library is
-// first used, and remain in use for the remaining lifetime of the program.
-// The idea being that CPU features don't change at runtime.
-static const struct base64_codec *codec;
 
 void
 base64_stream_encode_init (struct base64_state *state, int flags)
@@ -36,17 +36,20 @@ base64_stream_encode_init (struct base64_state *state, int flags)
 }
 
 void
-base64_stream_encode
-	( struct base64_state	*state
-	, const char		*src
-	, size_t		 srclen
-	, char			*out
-	, size_t		*outlen
-	)
+base64_stream_encode (struct base64_state *state,
+                      const char          *src,
+                      size_t               srclen,
+                      char                *out,
+                      size_t              *outlen)
 {
 	uint8_t *dst = (uint8_t *) out;
 	const uint8_t *dst_orig = dst;
 
+#ifdef _OPENMP
+	if (srclen >= OMP_THRESHOLD) {
+		stream_enc_openmp(state, (const uint8_t *) src, srclen, &dst);
+	} else
+#endif
 	// Call the architecture-specific codec.
 	codec->enc(state, (const uint8_t *) src, srclen, &dst);
 
