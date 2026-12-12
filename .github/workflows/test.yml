@@ -259,14 +259,16 @@ jobs:
             make
             ${{ matrix.env }}${{ matrix.toolchain || 'toolchain' }}
             ${{ matrix.env }}cmake
+            ${{ matrix.env }}ninja
       - name: CMake Configure
         shell: msys2 {0}
         run: >
           cmake
           -B out
-          -Werror=dev
+          -Werror=author
           -DBASE64_BUILD_TESTS=ON
           -DCMAKE_BUILD_TYPE=Release
+          -G Ninja
       - name: CMake Build
         shell: msys2 {0}
         run: cmake --build out --config Release --verbose
