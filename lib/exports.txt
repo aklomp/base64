@@ -13,6 +13,6 @@ akbase64_decode
 akbase64_encode
 akbase64_stream_decode
 akbase64_stream_decode_init
+akbase64_stream_encode
+akbase64_stream_encode_final
 akbase64_stream_encode_init
-base64_stream_encode
-base64_stream_encode_final

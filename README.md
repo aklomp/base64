@@ -261,14 +261,14 @@ void akbase64_stream_encode_init (struct akbase64_state *state,
 
 Call this before calling `base64_stream_encode()` to init the state.
 
-#### base64_stream_encode
+#### akbase64_stream_encode
 
 ```c
-void base64_stream_encode (struct akbase64_state *state,
-                           const void            *src,
-                           size_t                 src_len,
-                           void                  *dst,
-                           size_t                *dst_len);
+void akbase64_stream_encode (struct akbase64_state *state,
+                             const void            *src,
+                             size_t                 src_len,
+                             void                  *dst,
+                             size_t                *dst_len);
 ```
 
 Encodes the block of data of given length at `src`, into the buffer at `dst`.
@@ -276,15 +276,15 @@ Caller is responsible for allocating a large enough destination buffer; it must 
 Places the number of new bytes written into `dst_len` (which is set to zero when the function starts).
 Does not zero-terminate or finalize the output.
 
-#### base64_stream_encode_final
+#### akbase64_stream_encode_final
 
 ```c
-void base64_stream_encode_final (struct akbase64_state *state,
-                                 char                  *dst,
-                                 size_t                *dst_len);
+void akbase64_stream_encode_final (struct akbase64_state *state,
+                                   char                  *dst,
+                                   size_t                *dst_len);
 ```
 
-Finalizes the output begun by previous calls to `base64_stream_encode()`.
+Finalizes the output begun by previous calls to `akbase64_stream_encode()`.
 Adds the required end-of-stream markers if appropriate.
 `dst_len` is modified and will contain the number of new bytes written at `dst` (which will quite often be zero).
 
@@ -377,7 +377,7 @@ int main (void)
 	while ((nread = fread(buf, 1, sizeof(buf), stdin)) > 0) {
 
 		// Encode buffer:
-		base64_stream_encode(&state, buf, nread, out, &nout);
+		akbase64_stream_encode(&state, buf, nread, out, &nout);
 
 		// If there's output, print it to stdout:
 		if (nout) {
@@ -391,7 +391,7 @@ int main (void)
 	}
 
 	// Finalize encoding:
-	base64_stream_encode_final(&state, out, &nout);
+	akbase64_stream_encode_final(&state, out, &nout);
 
 	// If the finalizing resulted in extra output bytes, print them:
 	if (nout) {

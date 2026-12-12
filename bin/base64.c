@@ -326,7 +326,7 @@ encode (const struct config *config, struct buffer *buf)
 	while ((nread = fread(buf->raw, 1, BUFFER_RAW_SIZE, config->fp)) > 0) {
 
 		// Encode the raw input into the encoded buffer.
-		base64_stream_encode(&state, buf->raw, nread, buf->enc, &nout);
+		akbase64_stream_encode(&state, buf->raw, nread, buf->enc, &nout);
 
 		// Append the encoded data to the output stream.
 		if (write_wrapped(config, buf->enc, nout) == false) {
@@ -342,7 +342,7 @@ encode (const struct config *config, struct buffer *buf)
 	}
 
 	// Finalize the encoding by adding proper stream terminators.
-	base64_stream_encode_final(&state, buf->enc, &nout);
+	akbase64_stream_encode_final(&state, buf->enc, &nout);
 
 	// Append this tail to the output stream.
 	if (write_wrapped(config, buf->enc, nout) == false) {

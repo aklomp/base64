@@ -176,14 +176,14 @@ test_streaming (const struct akbase64_codec *codec)
 		akbase64_stream_encode_init(&state, codec);
 		memset(enc, 0, 400);
 		for (;;) {
-			base64_stream_encode(&state, &chr[inpos], (inpos + bs > 256) ? 256 - inpos : bs, &enc[enclen], &partlen);
+			akbase64_stream_encode(&state, &chr[inpos], (inpos + bs > 256) ? 256 - inpos : bs, &enc[enclen], &partlen);
 			enclen += partlen;
 			if (inpos + bs > 256) {
 				break;
 			}
 			inpos += bs;
 		}
-		base64_stream_encode_final(&state, &enc[enclen], &partlen);
+		akbase64_stream_encode_final(&state, &enc[enclen], &partlen);
 		enclen += partlen;
 
 		if (enclen != reflen) {

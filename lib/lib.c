@@ -65,11 +65,11 @@ akbase64_stream_encode_init (struct akbase64_state       *state,
 }
 
 void
-base64_stream_encode (struct akbase64_state *state,
-                      const void            *src,
-                      size_t                 src_len,
-                      void                  *dst,
-                      size_t                *dst_len)
+akbase64_stream_encode (struct akbase64_state *state,
+                        const void            *src,
+                        size_t                 src_len,
+                        void                  *dst,
+                        size_t                *dst_len)
 {
 	uint8_t *dst_new = dst;
 
@@ -86,9 +86,9 @@ base64_stream_encode (struct akbase64_state *state,
 }
 
 void
-base64_stream_encode_final (struct akbase64_state *state,
-                            void                  *dst,
-                            size_t                *dst_len)
+akbase64_stream_encode_final (struct akbase64_state *state,
+                              void                  *dst,
+                              size_t                *dst_len)
 {
 	uint8_t *d = dst;
 
@@ -160,10 +160,10 @@ akbase64_encode (const void                  *src,
 	akbase64_stream_encode_init(&state, codec);
 
 	// Feed the whole source buffer to the stream encoder.
-	base64_stream_encode(&state, src, src_len, dst, dst_len);
+	akbase64_stream_encode(&state, src, src_len, dst, dst_len);
 
 	// Finalize the stream by writing the remainder and padding characters.
-	base64_stream_encode_final(&state, (uint8_t *) dst + *dst_len, &tail_len);
+	akbase64_stream_encode_final(&state, (uint8_t *) dst + *dst_len, &tail_len);
 
 	// The final output length is the stream length plus the tail.
 	*dst_len += tail_len;
