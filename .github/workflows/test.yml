@@ -222,7 +222,11 @@ jobs:
           install: apk add --update bash build-base cmake git ${{matrix.cc}}
           run: |
             echo "::group::CMake Configure"
-            cmake -B out -Werror=dev -DBASE64_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+            cmake -B out -Werror=dev -DBASE64_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release \
+              -DBASE64_WITH_NEON32=${{ matrix.arch == 'armv7' && 'ON' || 'OFF' }}
+            if [ "${{ matrix.arch }}" = "armv7" ]; then
+              grep -qx '#define BASE64_WITH_NEON32 1' out/config.h || exit 1
+            fi
             echo "::endgroup::CMake Configure"
             echo "::group::CMake Build"
             cmake --build out --config Release --verbose
