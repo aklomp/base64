@@ -97,24 +97,28 @@ base64_stream_decode_init (struct base64_state *state, int flags)
 }
 
 int
-base64_stream_decode
-	( struct base64_state	*state
-	, const char		*src
-	, size_t		 srclen
-	, char			*out
-	, size_t		*outlen
-	)
+base64_stream_decode (struct base64_state *state,
+                      const char          *src,
+                      size_t               srclen,
+                      char                *out,
+                      size_t              *outlen)
 {
 	if (codec->avail == false) {
 		*outlen = 0;
 		return -1;
 	}
 
+	bool ret;
 	uint8_t *dst = (uint8_t *) out;
 	const uint8_t *dst_orig = dst;
 
+#ifdef _OPENMP
+	if (srclen >= OMP_THRESHOLD) {
+		ret = stream_dec_openmp(state, (const uint8_t *) src, srclen, &dst);
+	} else
+#endif
 	// Call the architecture-specific codec.
-	const bool ret = codec->dec(state, (const uint8_t *) src, srclen, &dst);
+	ret = codec->dec(state, (const uint8_t *) src, srclen, &dst);
 
 	// Calculate the number of bytes written.
 	*outlen = dst - dst_orig;
