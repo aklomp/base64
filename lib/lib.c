@@ -122,35 +122,26 @@ base64_stream_decode
 }
 
 void
-base64_encode
-	( const char	*src
-	, size_t	 srclen
-	, char		*out
-	, size_t	*outlen
-	, int		 flags
-	)
+base64_encode (const char *src,
+               size_t      srclen,
+               char       *out,
+               size_t     *outlen,
+               int         flags)
 {
-	size_t s;
-	size_t t;
+	size_t tail_len;
 	struct base64_state state;
 
-#ifdef _OPENMP
-	if (srclen >= OMP_THRESHOLD) {
-		enc_openmp(src, srclen, out, outlen, flags);
-		return;
-	}
-#endif
-	// Initialize the stream reader.
+	// Initialize the stream state structure.
 	base64_stream_encode_init(&state, flags);
 
-	// Feed the whole source buffer to the stream reader.
-	base64_stream_encode(&state, src, srclen, out, &s);
+	// Feed the whole source buffer to the stream encoder.
+	base64_stream_encode(&state, src, srclen, out, outlen);
 
-	// Finalize the stream by writing the trailer if any.
-	base64_stream_encode_final(&state, out + s, &t);
+	// Finalize the stream by writing the remainder and padding characters.
+	base64_stream_encode_final(&state, out + *outlen, &tail_len);
 
 	// The final output length is the stream length plus the tail.
-	*outlen = s + t;
+	*outlen += tail_len;
 }
 
 int
