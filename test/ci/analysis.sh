@@ -20,6 +20,9 @@ for USE_ASSEMBLY in 0 1; do
 		export BASE64_TEST_SKIP_AVX512=1
 	elif [ "${MACHINE}" == "aarch64" ]; then
 		export NEON64_CFLAGS="-march=armv8-a"
+		export SVE2_CFLAGS="-march=armv8-a+sve2"
+		# Valgrind does not yet support all SVE2 instructions.
+		export BASE64_TEST_SKIP_SVE2=1
 	elif [ "${MACHINE}" == "armv7l" ]; then
 		export NEON32_CFLAGS="-march=armv7-a -mfloat-abi=hard -mfpu=neon"
 	fi
