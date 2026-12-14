@@ -83,10 +83,11 @@ enc_loop_sve2 (struct base64_params *p)
 
 	if (vl >= 32) {
 		// 256-bit+ SVE2: the 64-byte table fits in at most two vectors.
-		const svuint8x2_t tbl = svcreate2_u8(
-			svld1_u8(svwhilelt_b8_u64(0, 64), base64_table_enc_6bit),
-			svld1_u8(svwhilelt_b8_u64(vl, 64), base64_table_enc_6bit + vl)
-		);
+		const svuint8_t t0 = svld1_u8(svwhilelt_b8_u64(0, 64), base64_table_enc_6bit);
+		const svuint8_t t1 = (vl < 64)
+			? svld1_u8(svwhilelt_b8_u64(vl, 64), base64_table_enc_6bit + vl)
+			: svdup_n_u8(0U);
+		const svuint8x2_t tbl = svcreate2_u8(t0, t1);
 
 		for (size_t i = rounds; i > 0; i--) {
 			enc_loop_sve2_vl32_inner(p, tbl);

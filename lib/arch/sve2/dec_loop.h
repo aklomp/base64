@@ -8,19 +8,19 @@
 // Nibble-lookup validation and offset tables (same algorithm as the SSSE3 and
 // AVX2 decoders). Each table has 16 entries, so every lookup fits inside the
 // low 16 bytes of a single vector register at any SVE vector length.
-static const uint8_t sve2_dec_lut_lo[16] = {
+static const uint8_t dec_lut_lo[16] = {
 	0x15U, 0x11U, 0x11U, 0x11U, 0x11U, 0x11U, 0x11U, 0x11U,
 	0x11U, 0x11U, 0x13U, 0x1AU, 0x1BU, 0x1BU, 0x1BU, 0x1AU,
 };
 
-static const uint8_t sve2_dec_lut_hi[16] = {
+static const uint8_t dec_lut_hi[16] = {
 	0x10U, 0x10U, 0x01U, 0x02U, 0x04U, 0x08U, 0x04U, 0x08U,
 	0x10U, 0x10U, 0x10U, 0x10U, 0x10U, 0x10U, 0x10U, 0x10U,
 };
 
 // Offsets modulo 256: +16 ('/'), +19 ('+'), +4 ('0'..'9'), -65 ('A'..'Z'),
 // -71 ('a'..'z').
-static const uint8_t sve2_dec_lut_roll[16] = {
+static const uint8_t dec_lut_roll[16] = {
 	  0U,  16U,  19U,   4U, 191U, 191U, 185U, 185U,
 	  0U,   0U,   0U,   0U,   0U,   0U,   0U,   0U,
 };
@@ -94,9 +94,9 @@ dec_loop_sve2 (struct base64_params *p)
 	const size_t rounds = p->src.len / step_in;
 	const svbool_t p16 = svwhilelt_b8_u64(0, 16);
 
-	const svuint8_t lut_lo   = svld1_u8(p16, sve2_dec_lut_lo);
-	const svuint8_t lut_hi   = svld1_u8(p16, sve2_dec_lut_hi);
-	const svuint8_t lut_roll = svld1_u8(p16, sve2_dec_lut_roll);
+	const svuint8_t lut_lo   = svld1_u8(p16, dec_lut_lo);
+	const svuint8_t lut_hi   = svld1_u8(p16, dec_lut_hi);
+	const svuint8_t lut_roll = svld1_u8(p16, dec_lut_roll);
 
 	for (size_t i = rounds / 4; i > 0; i--) {
 		if (!dec_loop_sve2_inner(p, lut_lo, lut_hi, lut_roll) ||
