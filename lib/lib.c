@@ -149,25 +149,18 @@ base64_encode (const char *src,
 }
 
 int
-base64_decode
-	( const char	*src
-	, size_t	 srclen
-	, char		*out
-	, size_t	*outlen
-	, int		 flags
-	)
+base64_decode (const char *src,
+               size_t      srclen,
+               char       *out,
+               size_t     *outlen,
+               int         flags)
 {
 	struct base64_state state;
 
-#ifdef _OPENMP
-	if (srclen >= OMP_THRESHOLD) {
-		return dec_openmp(src, srclen, out, outlen, flags);
-	}
-#endif
-	// Initialize the stream reader.
+	// Initialize the stream state structure.
 	base64_stream_decode_init(&state, flags);
 
-	// Feed the whole source buffer to the stream reader.
+	// Feed the whole source buffer to the stream decoder.
 	const int ret = base64_stream_decode(&state, src, srclen, out, outlen);
 
 	// If the source buffer does not end on a quad boundary, the input data
