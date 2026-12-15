@@ -363,6 +363,14 @@ Places the number of new bytes written into `dst_len` (which is set to zero when
 Does not zero-terminate the output.
 Returns `true` if all is well, and `false` if a decoding error was found, such as an invalid character.
 
+#### akbase64_stream_decode_final
+
+```c
+bool akbase64_stream_decode_final (const struct akbase64_state *state);
+```
+
+After decoding a stream of data, this function checks that the data ended on a 4-byte boundary.
+
 ## Examples
 
 A simple example of encoding a static string to base64 and printing the output
