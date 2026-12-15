@@ -146,6 +146,14 @@ akbase64_stream_decode (struct akbase64_state *state,
 	return ret;
 }
 
+bool
+akbase64_stream_decode_final (const struct akbase64_state *state)
+{
+	// If the source buffer does not end on a quad boundary, the input data
+	// was truncated and is considered invalid.
+	return state->bytes == 0;
+}
+
 void
 akbase64_encode (const void                  *src,
                  size_t                       src_len,
@@ -187,11 +195,6 @@ akbase64_decode (const void                  *src,
 		return false;
 	}
 
-	// If the source buffer does not end on a quad boundary, the input data
-	// was truncated and is considered invalid.
-	if (state.bytes != 0) {
-		return false;
-	}
-
-	return true;
+	// Check the finalized stream for correctness.
+	return akbase64_stream_decode_final(&state);
 }

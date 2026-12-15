@@ -303,6 +303,18 @@ akbase64_stream_decode (struct akbase64_state *state,
                         void                  *dst,
                         size_t                *dst_len);
 
+/// Terminate a Base64 decoding session by checking that the input ends on a
+/// 4-byte boundary.
+///
+/// \param[in] state Pointer to the state structure, which must remain
+///                  unmodified from earlier calls to
+///                  `akbase64_stream_decode()`.
+///
+/// \retval true  The decoding is successful.
+/// \retval false The decoding fails due to incorrect termination.
+BASE64_EXPORT extern bool
+akbase64_stream_decode_final (const struct akbase64_state *state);
+
 #ifdef __cplusplus
 }
 #endif
