@@ -6,6 +6,11 @@
 #include "codecs.h"
 #include "env.h"
 
+// These static function pointers are initialized once when the library is
+// first used, and remain in use for the remaining lifetime of the program.
+// The idea being that CPU features don't change at runtime.
+static const struct base64_codec *codec;
+
 #ifdef _OPENMP
 
 // Due to the overhead of initializing OpenMP and creating a pool of threads,
@@ -15,11 +20,6 @@
 // Conditionally include OpenMP-accelerated codec implementations.
 #  include "lib_openmp.h"
 #endif
-
-// These static function pointers are initialized once when the library is
-// first used, and remain in use for the remaining lifetime of the program.
-// The idea being that CPU features don't change at runtime.
-static const struct base64_codec *codec;
 
 void
 base64_stream_encode_init (struct base64_state *state, int flags)
@@ -36,17 +36,20 @@ base64_stream_encode_init (struct base64_state *state, int flags)
 }
 
 void
-base64_stream_encode
-	( struct base64_state	*state
-	, const char		*src
-	, size_t		 srclen
-	, char			*out
-	, size_t		*outlen
-	)
+base64_stream_encode (struct base64_state *state,
+                      const char          *src,
+                      size_t               srclen,
+                      char                *out,
+                      size_t              *outlen)
 {
 	uint8_t *dst = (uint8_t *) out;
 	const uint8_t *dst_orig = dst;
 
+#ifdef _OPENMP
+	if (srclen >= OMP_THRESHOLD) {
+		stream_enc_openmp(state, (const uint8_t *) src, srclen, &dst);
+	} else
+#endif
 	// Call the architecture-specific codec.
 	codec->enc(state, (const uint8_t *) src, srclen, &dst);
 
@@ -94,24 +97,28 @@ base64_stream_decode_init (struct base64_state *state, int flags)
 }
 
 int
-base64_stream_decode
-	( struct base64_state	*state
-	, const char		*src
-	, size_t		 srclen
-	, char			*out
-	, size_t		*outlen
-	)
+base64_stream_decode (struct base64_state *state,
+                      const char          *src,
+                      size_t               srclen,
+                      char                *out,
+                      size_t              *outlen)
 {
 	if (codec->avail == false) {
 		*outlen = 0;
 		return -1;
 	}
 
+	bool ret;
 	uint8_t *dst = (uint8_t *) out;
 	const uint8_t *dst_orig = dst;
 
+#ifdef _OPENMP
+	if (srclen >= OMP_THRESHOLD) {
+		ret = stream_dec_openmp(state, (const uint8_t *) src, srclen, &dst);
+	} else
+#endif
 	// Call the architecture-specific codec.
-	const bool ret = codec->dec(state, (const uint8_t *) src, srclen, &dst);
+	ret = codec->dec(state, (const uint8_t *) src, srclen, &dst);
 
 	// Calculate the number of bytes written.
 	*outlen = dst - dst_orig;
@@ -119,57 +126,41 @@ base64_stream_decode
 }
 
 void
-base64_encode
-	( const char	*src
-	, size_t	 srclen
-	, char		*out
-	, size_t	*outlen
-	, int		 flags
-	)
+base64_encode (const char *src,
+               size_t      srclen,
+               char       *out,
+               size_t     *outlen,
+               int         flags)
 {
-	size_t s;
-	size_t t;
+	size_t tail_len;
 	struct base64_state state;
 
-#ifdef _OPENMP
-	if (srclen >= OMP_THRESHOLD) {
-		enc_openmp(src, srclen, out, outlen, flags);
-		return;
-	}
-#endif
-	// Initialize the stream reader.
+	// Initialize the stream state structure.
 	base64_stream_encode_init(&state, flags);
 
-	// Feed the whole source buffer to the stream reader.
-	base64_stream_encode(&state, src, srclen, out, &s);
+	// Feed the whole source buffer to the stream encoder.
+	base64_stream_encode(&state, src, srclen, out, outlen);
 
-	// Finalize the stream by writing the trailer if any.
-	base64_stream_encode_final(&state, out + s, &t);
+	// Finalize the stream by writing the remainder and padding characters.
+	base64_stream_encode_final(&state, out + *outlen, &tail_len);
 
 	// The final output length is the stream length plus the tail.
-	*outlen = s + t;
+	*outlen += tail_len;
 }
 
 int
-base64_decode
-	( const char	*src
-	, size_t	 srclen
-	, char		*out
-	, size_t	*outlen
-	, int		 flags
-	)
+base64_decode (const char *src,
+               size_t      srclen,
+               char       *out,
+               size_t     *outlen,
+               int         flags)
 {
 	struct base64_state state;
 
-#ifdef _OPENMP
-	if (srclen >= OMP_THRESHOLD) {
-		return dec_openmp(src, srclen, out, outlen, flags);
-	}
-#endif
-	// Initialize the stream reader.
+	// Initialize the stream state structure.
 	base64_stream_decode_init(&state, flags);
 
-	// Feed the whole source buffer to the stream reader.
+	// Feed the whole source buffer to the stream decoder.
 	const int ret = base64_stream_decode(&state, src, srclen, out, outlen);
 
 	// If the source buffer does not end on a quad boundary, the input data
