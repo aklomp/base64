@@ -3,7 +3,7 @@
 [![Build Status](https://github.com/aklomp/base64/actions/workflows/test.yml/badge.svg)](https://github.com/aklomp/base64/actions/workflows/test.yml)
 
 This is an implementation of a base64 stream encoding/decoding library in C99
-with SIMD (AVX2, AVX512, NEON, AArch64/NEON, SSSE3, SSE4.1, SSE4.2, AVX) and
+with SIMD (AVX2, AVX512, NEON, AArch64/NEON, SVE2, SSSE3, SSE4.1, SSE4.2, AVX) and
 [OpenMP](http://www.openmp.org) acceleration. It also contains wrapper functions
 to encode/decode simple length-delimited strings. This library aims to be:
 
@@ -84,7 +84,7 @@ make lib/libbase64.o
 ```
 
 Optional SIMD codecs can be included by specifying the `AVX2_CFLAGS`, `AVX512_CFLAGS`,
-`NEON32_CFLAGS`, `NEON64_CFLAGS`, `SSSE3_CFLAGS`, `SSE41_CFLAGS`, `SSE42_CFLAGS` and/or `AVX_CFLAGS` environment variables.
+`NEON32_CFLAGS`, `NEON64_CFLAGS`, `SVE2_CFLAGS`, `SSSE3_CFLAGS`, `SSE41_CFLAGS`, `SSE42_CFLAGS` and/or `AVX_CFLAGS` environment variables.
 A typical build invocation on x86 looks like this:
 
 ```sh
@@ -174,6 +174,17 @@ Example:
 CC=clang CFLAGS="--target=aarch64-linux-gnu -march=armv8-a" NEON64_CFLAGS=" " make
 ```
 
+### SVE2
+
+To build and include the AArch64 SVE2 codec, set `SVE2_CFLAGS` to `-march=armv8-a+sve2` (or pass `-DBASE64_WITH_SVE2=ON` to CMake).
+Example:
+
+```sh
+NEON64_CFLAGS="-march=armv8-a" SVE2_CFLAGS="-march=armv8-a+sve2" make
+```
+
+On Linux AArch64, the codec is selected at runtime via `AT_HWCAP2` (`HWCAP2_SVE2`) and falls back to NEON64 on CPUs without SVE2.
+
 ### OpenMP
 
 To enable OpenMP on GCC you need to build with `-fopenmp`. This can be by setting the the `OPENMP` environment variable to `1`.
@@ -227,6 +238,7 @@ The following constants can be used:
 - `BASE64_FORCE_AVX512`
 - `BASE64_FORCE_NEON32`
 - `BASE64_FORCE_NEON64`
+- `BASE64_FORCE_SVE2`
 - `BASE64_FORCE_PLAIN`
 - `BASE64_FORCE_SSSE3`
 - `BASE64_FORCE_SSE41`
