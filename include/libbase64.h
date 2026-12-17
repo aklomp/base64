@@ -29,6 +29,18 @@
 #  endif
 #endif
 
+/// Calculate the required buffer length in bytes needed to encode a given
+/// plaintext buffer. This is 4/3 of the plaintext length, rounded up to the
+/// next multiple of four bytes.
+#define AKBASE64_ENC_BUFFER_LENGTH(PLAINTEXT_LENGTH) \
+	((size_t) ((((((PLAINTEXT_LENGTH) - 1U) * 4U) / 3U) + 4U) / 4U) * 4U)
+
+/// Calculate the required buffer length in bytes needed to decode a given
+/// encoded buffer. This is an upper bound, assuming that the input length
+/// can contain padding characters.
+#define AKBASE64_DEC_BUFFER_LENGTH(ENCODED_LENGTH) \
+	((size_t) (((ENCODED_LENGTH) * 3U) / 4U))
+
 #ifdef __cplusplus
 extern "C" {
 #endif
