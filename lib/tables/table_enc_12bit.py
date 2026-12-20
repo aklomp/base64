@@ -30,7 +30,7 @@ def main():
     lines = [
         "#include <stdint.h>",
         "",
-        "const uint16_t base64_table_enc_12bit[] = {",
+        "const uint16_t akbase64_table_enc_12bit[] = {",
         "#if BASE64_LITTLE_ENDIAN",
         table_le(),
         "#else",

@@ -103,7 +103,7 @@ stream_enc (struct akbase64_state *state,
 
 			// Generate the first output byte from the first byte
 			// of the triplet.
-			*p.dst.buf++ = base64_table_enc_6bit[*p.src.buf >> 2];
+			*p.dst.buf++ = akbase64_table_enc_6bit[*p.src.buf >> 2];
 			st.carry = (*p.src.buf << 4) & 0x30U;
 			st.bytes = 1;
 			p.src.buf++;
@@ -120,7 +120,7 @@ stream_enc (struct akbase64_state *state,
 
 			// Generate the second output byte from the carry value
 			// of the first byte and part of the second byte.
-			*p.dst.buf++ = base64_table_enc_6bit[st.carry | (*p.src.buf >> 4)];
+			*p.dst.buf++ = akbase64_table_enc_6bit[st.carry | (*p.src.buf >> 4)];
 			st.carry = (*p.src.buf << 2) & 0x3CU;
 			st.bytes = 2;
 			p.src.buf++;
@@ -137,8 +137,8 @@ stream_enc (struct akbase64_state *state,
 
 			// Generate the third and fourth output bytes from the
 			// carry value of the second byte and the third byte.
-			*p.dst.buf++ = base64_table_enc_6bit[st.carry | (*p.src.buf >> 6)];
-			*p.dst.buf++ = base64_table_enc_6bit[*p.src.buf & 0x3FU];
+			*p.dst.buf++ = akbase64_table_enc_6bit[st.carry | (*p.src.buf >> 6)];
+			*p.dst.buf++ = akbase64_table_enc_6bit[*p.src.buf & 0x3FU];
 			st.bytes = 0;
 			p.src.buf++;
 			p.src.len--;

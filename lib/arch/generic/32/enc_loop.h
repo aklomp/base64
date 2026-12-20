@@ -24,8 +24,8 @@ enc_loop_generic_32_inner (struct akbase64_params *p)
 	const size_t index1 = (src >>  8) & 0xFFFU;
 
 	// Table lookup and store.
-	memcpy(p->dst.buf + 0, base64_table_enc_12bit + index0, 2);
-	memcpy(p->dst.buf + 2, base64_table_enc_12bit + index1, 2);
+	memcpy(p->dst.buf + 0, akbase64_table_enc_12bit + index0, 2);
+	memcpy(p->dst.buf + 2, akbase64_table_enc_12bit + index1, 2);
 
 	p->src.buf += 3;
 	p->dst.buf += 4;

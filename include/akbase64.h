@@ -7,11 +7,8 @@
 
 // Platform-dependent symbol visibility macros.
 #if defined(_WIN32) || defined(__CYGWIN__)
-#  define AKBASE64_SYMBOL_IMPORT   __declspec(dllimport)
-#  define AKBASE64_SYMBOL_EXPORT   __declspec(dllexport)
-#elif __GNUC__ >= 4
-#  define AKBASE64_SYMBOL_IMPORT   __attribute__ ((visibility ("default")))
-#  define AKBASE64_SYMBOL_EXPORT   __attribute__ ((visibility ("default")))
+#  define AKBASE64_SYMBOL_IMPORT __declspec(dllimport)
+#  define AKBASE64_SYMBOL_EXPORT __declspec(dllexport)
 #else
 #  define AKBASE64_SYMBOL_IMPORT
 #  define AKBASE64_SYMBOL_EXPORT
@@ -19,7 +16,7 @@
 
 // Assign visibility macros depending on the library's build mode (static
 // archive or shared library).
-#if defined(BASE64_STATIC_DEFINE)
+#if defined(AKBASE64_STATIC_DEFINE)
 #  define AKBASE64_EXPORT extern
 #else
 #  if defined(AKBASE64_EXPORTS) // defined if we are building the shared library

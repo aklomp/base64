@@ -155,7 +155,7 @@ if (BUILD_SHARED_LIBS)
 else()
     target_compile_definitions(base64
         PUBLIC
-            BASE64_STATIC_DEFINE
+            AKBASE64_STATIC_DEFINE
     )
 endif()
 

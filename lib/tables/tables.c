@@ -1,7 +1,7 @@
 #include "tables.h"
 
 const uint8_t
-base64_table_enc_6bit[] =
+akbase64_table_enc_6bit[] =
 	"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 	"abcdefghijklmnopqrstuvwxyz"
 	"0123456789"
@@ -14,7 +14,7 @@ base64_table_enc_6bit[] =
 // the value 255, which flags them as "invalid input".
 
 const uint8_t
-base64_table_dec_8bit[] =
+akbase64_table_dec_8bit[] =
 {
 	255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,		//   0..15
 	255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,		//  16..31

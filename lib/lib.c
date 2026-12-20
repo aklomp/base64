@@ -94,14 +94,14 @@ akbase64_stream_encode_final (struct akbase64_state *state,
 
 	switch (state->bytes) {
 	case 1:
-		*d++ = base64_table_enc_6bit[state->carry];
+		*d++ = akbase64_table_enc_6bit[state->carry];
 		*d++ = '=';
 		*d++ = '=';
 		*dst_len = 3;
 		break;
 
 	case 2:
-		*d++ = base64_table_enc_6bit[state->carry];
+		*d++ = akbase64_table_enc_6bit[state->carry];
 		*d++ = '=';
 		*dst_len = 2;
 		break;

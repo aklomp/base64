@@ -47,7 +47,7 @@ enc_reshuffle_translate (const __m512i input)
 	__m512i shuffled_in = _mm512_multishift_epi64_epi8(shifts, in);
 
 	// Translate immediatedly after reshuffled.
-	const __m512i lookup = _mm512_loadu_si512(base64_table_enc_6bit);
+	const __m512i lookup = _mm512_loadu_si512(akbase64_table_enc_6bit);
 
 	// Translation 6-bit values to ASCII.
 	return _mm512_permutexvar_epi8(shuffled_in, lookup);

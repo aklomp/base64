@@ -156,7 +156,7 @@ enc_loop_neon64 (struct akbase64_params *p)
 
 		// Inputs (not modified).
 		: [rounds] "r" (rounds),
-		  [tbl]    "r" (base64_table_enc_6bit),
+		  [tbl]    "r" (akbase64_table_enc_6bit),
 		  [n63]    "w" (vdupq_n_u8(63))
 
 		// Clobbers.

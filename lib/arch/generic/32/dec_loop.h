@@ -11,10 +11,10 @@ static BASE64_FORCE_INLINE bool
 dec_loop_generic_32_inner (struct akbase64_params *p)
 {
 	const uint32_t str
-		= base64_table_dec_32bit_d0[p->src.buf[0]]
-		| base64_table_dec_32bit_d1[p->src.buf[1]]
-		| base64_table_dec_32bit_d2[p->src.buf[2]]
-		| base64_table_dec_32bit_d3[p->src.buf[3]];
+		= akbase64_table_dec_32bit_d0[p->src.buf[0]]
+		| akbase64_table_dec_32bit_d1[p->src.buf[1]]
+		| akbase64_table_dec_32bit_d2[p->src.buf[2]]
+		| akbase64_table_dec_32bit_d3[p->src.buf[3]];
 
 #if BASE64_LITTLE_ENDIAN
 

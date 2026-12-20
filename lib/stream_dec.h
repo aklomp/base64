@@ -21,7 +21,7 @@ handle_byte_2 (struct akbase64_params *p,
                struct akbase64_state  *st)
 {
 	// Fetch and decode the byte.
-	const uint8_t q = base64_table_dec_8bit[*p->src.buf];
+	const uint8_t q = akbase64_table_dec_8bit[*p->src.buf];
 
 	// Check the input character.
 	switch (q) {
@@ -70,7 +70,7 @@ handle_byte_3 (struct akbase64_params *p,
                struct akbase64_state  *st)
 {
 	// Fetch and decode the byte.
-	const uint8_t q = base64_table_dec_8bit[*p->src.buf];
+	const uint8_t q = akbase64_table_dec_8bit[*p->src.buf];
 
 	// If the "almost EOF" flag is set, this input character *must* be the
 	// padding character.
@@ -222,7 +222,7 @@ stream_dec (struct akbase64_state *state,
 
 			// Fetch and decode the byte. Treat character '=' as
 			// invalid for byte 0.
-			if ((q = base64_table_dec_8bit[*p.src.buf]) >= 254) {
+			if ((q = akbase64_table_dec_8bit[*p.src.buf]) >= 254) {
 				break;
 			}
 			st.carry = q << 2;
@@ -242,7 +242,7 @@ stream_dec (struct akbase64_state *state,
 
 			// Fetch and decode the byte. Treat character '=' as
 			// invalid for byte 1.
-			if ((q = base64_table_dec_8bit[*p.src.buf]) >= 254) {
+			if ((q = akbase64_table_dec_8bit[*p.src.buf]) >= 254) {
 				break;
 			}
 			*p.dst.buf++ = st.carry | (q >> 4);
