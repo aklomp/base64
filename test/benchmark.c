@@ -29,7 +29,7 @@
 #  include <mach/mach_time.h>
 #endif
 
-#include "../include/libbase64.h"
+#include "../include/akbase64.h"
 #include "codec_supported.h"
 
 #define KB	1024

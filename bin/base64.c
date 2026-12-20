@@ -35,7 +35,7 @@
 #  include <fcntl.h>
 #endif
 
-#include "../include/libbase64.h"
+#include "../include/akbase64.h"
 
 // Size of the buffer for the "raw" (not base64-encoded) data in bytes.
 #define BUFFER_RAW_SIZE (1024 * 1024)

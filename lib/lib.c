@@ -1,7 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#include "../include/libbase64.h"
+#include "../include/akbase64.h"
 #include "tables/tables.h"
 #include "codecs.h"
 #include "env.h"

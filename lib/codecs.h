@@ -5,7 +5,7 @@
 #include <stddef.h>
 
 // Include the public header for `struct akbase64_state`.
-#include "../include/libbase64.h"
+#include "../include/akbase64.h"
 
 // Internal flag definitions. These flags are set inside the `flags' member of
 // the state structure, and are defined to not conflict with the public

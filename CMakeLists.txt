@@ -105,7 +105,7 @@ add_library(base64
     # library files
     lib/lib.c
     lib/codec_choose.c
-    include/libbase64.h
+    include/akbase64.h
 
     lib/tables/tables.c
     # Add generated headers explicitly to target, to insert them in the dependency tree
@@ -146,7 +146,7 @@ set_target_properties(base64 PROPERTIES
 )
 
 #generate_export_header(base64)
-# the following definitions and those in libbase64.h have been
+# the following definitions and those in akbase64.h have been
 # kept forward compatible in case we ever switch to generate_export_header
 if (BUILD_SHARED_LIBS)
     set_target_properties(base64 PROPERTIES

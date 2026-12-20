@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "../include/libbase64.h"
+#include "../include/akbase64.h"
 #include "codec_supported.h"
 #include "moby_dick.h"
 

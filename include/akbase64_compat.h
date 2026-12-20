@@ -12,7 +12,7 @@
 // does runtime feature detection for each call unless one of the force flags
 // is given. If this is undesirable, please convert to the new API.
 
-#include "libbase64.h"
+#include <akbase64.h>
 
 #ifdef __cplusplus
 extern "C" {
