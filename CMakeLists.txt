@@ -240,18 +240,18 @@ if (BASE64_BUILD_TESTS)
 endif()
 
 ########################################################################
-# base64
+# akbase64
 if (BASE64_BUILD_CLI)
-    add_executable(base64-bin
-        bin/base64.c
+    add_executable(akbase64-bin
+        bin/akbase64.c
     )
-    target_link_libraries(base64-bin PRIVATE base64)
-    set_target_properties(base64-bin PROPERTIES
-        OUTPUT_NAME base64
+    target_link_libraries(akbase64-bin PRIVATE base64)
+    set_target_properties(akbase64-bin PROPERTIES
+        OUTPUT_NAME akbase64
     )
 
     if (WIN32)
-      target_sources(base64-bin PRIVATE bin/base64.rc)
+      target_sources(akbase64-bin PRIVATE bin/akbase64.rc)
     endif ()
 endif()
 
@@ -264,7 +264,7 @@ install(TARGETS base64
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 if (BASE64_BUILD_CLI)
-    install(TARGETS base64-bin EXPORT base64-targets DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(TARGETS akbase64-bin EXPORT base64-targets DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
 include(CMakePackageConfigHelpers)

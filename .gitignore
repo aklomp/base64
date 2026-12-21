@@ -1,5 +1,5 @@
 *.o
-bin/base64
+bin/akbase64
 lib/config.h
 test/benchmark
 test/test_base64

@@ -57,9 +57,9 @@ TARGET := $(shell $(CC) -dumpmachine)
 
 .PHONY: all analyze clean
 
-all: bin/base64 lib/libbase64.o
+all: bin/akbase64 lib/libbase64.o
 
-bin/base64: bin/base64.o lib/libbase64.o
+bin/akbase64: bin/akbase64.o lib/libbase64.o
 	$(CC) $(CFLAGS) -o $@ $^
 
 lib/libbase64.o: $(OBJS)
@@ -94,4 +94,4 @@ analyze: clean
 	scan-build --use-analyzer=`which clang` --status-bugs make
 
 clean:
-	$(RM) bin/base64 bin/base64.o lib/libbase64.o lib/config.h $(OBJS)
+	$(RM) bin/akbase64 bin/akbase64.o lib/libbase64.o lib/config.h $(OBJS)

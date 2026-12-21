@@ -281,8 +281,8 @@ jobs:
       - name: Test demo utility with unicode filenames and file contents on Windows
         shell: msys2 {0}
         run: |
-          out/bin/base64 test/ci/😵‍💫.bin > test/ci/😵‍💫.bin.b64
-          out/bin/base64 -d test/ci/😵‍💫.bin.b64 > test/ci/😵‍💫.bin
+          out/bin/akbase64 test/ci/😵‍💫.bin > test/ci/😵‍💫.bin.b64
+          out/bin/akbase64 -d test/ci/😵‍💫.bin.b64 > test/ci/😵‍💫.bin
           cd test/ci
           sha256sum -c checksums.txt
 
