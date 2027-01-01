@@ -123,7 +123,7 @@
 #pragma GCC diagnostic ignored "-Woverlength-strings"
 
 static BASE64_FORCE_INLINE void
-enc_loop_avx (struct base64_params *p)
+enc_loop_avx (struct akbase64_params *p)
 {
 	// For a clearer explanation of the algorithm used by this function,
 	// please refer to the plain (not inline assembly) implementation. This

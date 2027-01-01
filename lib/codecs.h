@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-// Include the public header for `struct base64_state`.
+// Include the public header for `struct akbase64_state`.
 #include "../include/libbase64.h"
 
 // Internal flag definitions. These flags are set inside the `flags' member of
@@ -13,18 +13,18 @@
 
 // Almost end-of-file: a padding character has been seen in byte 3 of an input
 // quad, so byte 4 must also be a padding character.
-#define BASE64_FLAG_ALMOST_EOF		(1 << 9)
+#define AKBASE64_FLAG_ALMOST_EOF		(1 << 9)
 
 // End-of-file: the end of the stream has been reached or invalid input has
 // been encountered.
-#define BASE64_FLAG_EOF			(1 << 10)
+#define AKBASE64_FLAG_EOF			(1 << 10)
 
 // Treat the occurrence of any padding characters as an error during decoding.
-#define BASE64_FLAG_DEC_REJECT_PADDING	(1 << 11)
+#define AKBASE64_FLAG_DEC_REJECT_PADDING	(1 << 11)
 
 // Internal structure to group the parameters needed by encoding and decoding
 // (codec) functions.
-struct base64_params {
+struct akbase64_params {
 
 	// Reference to the immutable source buffer containing the data to
 	// encode or decode.
@@ -53,20 +53,20 @@ struct base64_params {
 	} dst;
 };
 
-typedef void (* base64_enc_fn) (struct base64_state *, const uint8_t *, size_t, uint8_t **);
-typedef bool (* base64_dec_fn) (struct base64_state *, const uint8_t *, size_t, uint8_t **);
+typedef void (* akbase64_enc_fn) (struct akbase64_state *, const uint8_t *, size_t, uint8_t **);
+typedef bool (* akbase64_dec_fn) (struct akbase64_state *, const uint8_t *, size_t, uint8_t **);
 
 // Internal structure to bundle a codec's decoder and encoder functions.
-struct base64_codec {
+struct akbase64_codec {
 
 	// Pointer to the codec's stream decoder function.
-	base64_dec_fn dec;
+	akbase64_dec_fn dec;
 
 	// Pointer to the codec's stream encoder function.
-	base64_enc_fn enc;
+	akbase64_enc_fn enc;
 
 	// Whether support for this codec has been compiled in.
 	bool avail;
 };
 
-extern const struct base64_codec *base64_codec_choose (const int flags);
+extern const struct akbase64_codec *akbase64_codec_choose (const int flags);

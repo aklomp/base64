@@ -10,7 +10,7 @@
 
 #ifdef BASE64_NEON32_USE_ASM
 static BASE64_FORCE_INLINE void
-enc_loop_neon32_inner_asm (struct base64_params *p)
+enc_loop_neon32_inner_asm (struct akbase64_params *p)
 {
 	// This function duplicates the functionality of enc_loop_neon32_inner,
 	// but entirely with inline assembly. This gives a significant speedup
@@ -117,7 +117,7 @@ enc_loop_neon32_inner_asm (struct base64_params *p)
 #endif
 
 static BASE64_FORCE_INLINE void
-enc_loop_neon32_inner (struct base64_params *p)
+enc_loop_neon32_inner (struct akbase64_params *p)
 {
 #ifdef BASE64_NEON32_USE_ASM
 	enc_loop_neon32_inner_asm(p);
@@ -140,7 +140,7 @@ enc_loop_neon32_inner (struct base64_params *p)
 }
 
 static BASE64_FORCE_INLINE void
-enc_loop_neon32 (struct base64_params *p)
+enc_loop_neon32 (struct akbase64_params *p)
 {
 	const size_t rounds = p->src.len / 48;
 

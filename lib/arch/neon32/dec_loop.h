@@ -60,7 +60,7 @@ dec_loop_neon32_lane (uint8x16_t *lane)
 }
 
 static BASE64_FORCE_INLINE bool
-dec_loop_neon32_inner (struct base64_params *p)
+dec_loop_neon32_inner (struct akbase64_params *p)
 {
 	uint8x16x3_t dec;
 
@@ -95,7 +95,7 @@ dec_loop_neon32_inner (struct base64_params *p)
 }
 
 static BASE64_FORCE_INLINE void
-dec_loop_neon32 (struct base64_params *p)
+dec_loop_neon32 (struct akbase64_params *p)
 {
 	if (p->src.len < 64) {
 		return;

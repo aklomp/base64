@@ -28,10 +28,10 @@
 #endif
 
 static void
-stream_enc_avx (struct base64_state *state,
-                const uint8_t       *src,
-                size_t               src_len,
-                uint8_t            **dst)
+stream_enc_avx (struct akbase64_state *state,
+                const uint8_t         *src,
+                size_t                 src_len,
+                uint8_t              **dst)
 {
 #if HAVE_AVX
 
@@ -52,10 +52,10 @@ stream_enc_avx (struct base64_state *state,
 }
 
 static bool
-stream_dec_avx (struct base64_state *state,
-                const uint8_t       *src,
-                size_t               src_len,
-                uint8_t            **dst)
+stream_dec_avx (struct akbase64_state *state,
+                const uint8_t         *src,
+                size_t                 src_len,
+                uint8_t              **dst)
 {
 #if HAVE_AVX
 	return stream_dec(state, src, src_len, dst,
@@ -66,7 +66,7 @@ stream_dec_avx (struct base64_state *state,
 }
 
 // Register the codec.
-const struct base64_codec base64_codec_avx = {
+const struct akbase64_codec akbase64_codec_avx = {
 	.dec = stream_dec_avx,
 	.enc = stream_enc_avx,
 

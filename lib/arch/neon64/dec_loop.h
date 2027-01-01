@@ -56,7 +56,7 @@ static const uint8_t dec_lut2[] = {
 // values greater than 63.
 
 static BASE64_FORCE_INLINE bool
-dec_loop_neon64_inner (struct base64_params *p)
+dec_loop_neon64_inner (struct akbase64_params *p)
 {
 	const uint8x16x4_t tbl_dec1 = vld1q_u8_x4(dec_lut1);
 	const uint8x16x4_t tbl_dec2 = vld1q_u8_x4(dec_lut2);
@@ -118,7 +118,7 @@ dec_loop_neon64_inner (struct base64_params *p)
 }
 
 static BASE64_FORCE_INLINE void
-dec_loop_neon64 (struct base64_params *p)
+dec_loop_neon64 (struct akbase64_params *p)
 {
 	if (p->src.len < 64) {
 		return;

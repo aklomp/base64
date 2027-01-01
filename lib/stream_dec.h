@@ -8,12 +8,17 @@
 #include "codecs.h"
 #include "tables/tables.h"
 
-// Handle byte 2 (the third byte) of a Base64-encoded quad. This byte can
-// either be a valid Base64 character, or it can be a padding character, '='.
-// Returns true if the byte is valid, false if the byte is invalid.
+/// Handle byte 2 (the third byte) of a Base64-encoded quad. This byte can
+/// either be a valid Base64 character, or it can be a padding character, '='.
+///
+/// \param[in,out] p  Valid pointer to the parameters structure.
+/// \param[in,out] st Valid pointer to the stream decoder state structure.
+///
+/// \retval true  The byte is valid.
+/// \retval false The byte is invalid.
 static BASE64_FORCE_INLINE bool
-handle_byte_2 (struct base64_params *p,
-               struct base64_state  *st)
+handle_byte_2 (struct akbase64_params *p,
+               struct akbase64_state  *st)
 {
 	// Fetch and decode the byte.
 	const uint8_t q = base64_table_dec_8bit[*p->src.buf];
@@ -27,13 +32,13 @@ handle_byte_2 (struct base64_params *p,
 	case 254:
 		// The input character is the padding character. This character
 		// can be invalid if a state flag forbids it.
-		if (st->flags & BASE64_FLAG_DEC_REJECT_PADDING) {
+		if (st->flags & AKBASE64_FLAG_DEC_REJECT_PADDING) {
 			return false;
 		}
 
 		// Set the "almost EOF" flag to signal that the fourth byte in
 		// the quad must be the padding character.
-		st->flags |= BASE64_FLAG_ALMOST_EOF;
+		st->flags |= AKBASE64_FLAG_ALMOST_EOF;
 		break;
 
 	default:
@@ -51,20 +56,25 @@ handle_byte_2 (struct base64_params *p,
 	return true;
 }
 
-// Handle byte 3 (the fourth byte) of a Base64-encoded quad. This byte can
-// either be a valid Base64 character, or it can be a padding character. If the
-// previous byte was a padding character, this byte must also be one.
-// Returns true if the byte is valid, false if the byte is invalid.
+/// Handle byte 3 (the fourth byte) of a Base64-encoded quad. This byte can
+/// either be a valid Base64 character, or it can be a padding character. If
+/// the previous byte was a padding character, this byte must also be one.
+///
+/// \param[in,out] p  Valid pointer to the parameters structure.
+/// \param[in,out] st Valid pointer to the stream decoder state structure.
+///
+/// \retval true  The byte is valid.
+/// \retval false The byte is invalid.
 static BASE64_FORCE_INLINE bool
-handle_byte_3 (struct base64_params *p,
-               struct base64_state  *st)
+handle_byte_3 (struct akbase64_params *p,
+               struct akbase64_state  *st)
 {
 	// Fetch and decode the byte.
 	const uint8_t q = base64_table_dec_8bit[*p->src.buf];
 
 	// If the "almost EOF" flag is set, this input character *must* be the
 	// padding character.
-	if (q != 254 && st->flags & BASE64_FLAG_ALMOST_EOF) {
+	if (q != 254 && st->flags & AKBASE64_FLAG_ALMOST_EOF) {
 		return false;
 	}
 
@@ -77,13 +87,13 @@ handle_byte_3 (struct base64_params *p,
 	case 254:
 		// The input character is the padding character. This character
 		// can be invalid if a state flag forbids it.
-		if (st->flags & BASE64_FLAG_DEC_REJECT_PADDING) {
+		if (st->flags & AKBASE64_FLAG_DEC_REJECT_PADDING) {
 			return false;
 		}
 
 		// When the padding character appears in the last byte, it
 		// always signals EOF.
-		st->flags |= BASE64_FLAG_EOF;
+		st->flags |= AKBASE64_FLAG_EOF;
 		break;
 
 	default:
@@ -113,12 +123,12 @@ handle_byte_3 (struct base64_params *p,
 // when no decoding error has occurred. If the EOF flag is set, the terminating
 // stream padding has been encountered and the stream is considered finished.
 static BASE64_FORCE_INLINE bool
-stream_dec (struct base64_state *state,
-            const uint8_t       *src,
-            size_t               src_len,
-            uint8_t            **dst,
-            void (* accel1_fn) (struct base64_params *),
-            void (* accel2_fn) (struct base64_params *))
+stream_dec (struct akbase64_state *state,
+            const uint8_t         *src,
+            size_t                 src_len,
+            uint8_t              **dst,
+            void (* accel1_fn) (struct akbase64_params *),
+            void (* accel2_fn) (struct akbase64_params *))
 {
 	bool ret = false;
 	uint8_t q;
@@ -132,17 +142,17 @@ stream_dec (struct base64_state *state,
 	// because it knows exactly where the variables are stored relative to
 	// the code. The values are copied back to the original locations when
 	// the function returns.
-	struct base64_params p = {
+	struct akbase64_params p = {
 		.src.buf = src,
 		.src.len = src_len,
 		.dst.buf = *dst,
 	};
 
 	// Also make a local copy of the state structure.
-	struct base64_state st = *state;
+	struct akbase64_state st = *state;
 
 	// Return false if EOF has been reached and new bytes are incoming.
-	if (st.flags & BASE64_FLAG_EOF && p.src.len > 0) {
+	if (st.flags & AKBASE64_FLAG_EOF && p.src.len > 0) {
 		return false;
 	}
 
@@ -269,7 +279,7 @@ stream_dec (struct base64_state *state,
 
 			// Yield with false if the stream reached EOF but more
 			// data is pending.
-			if (st.flags & BASE64_FLAG_EOF && p.src.len > 0) {
+			if (st.flags & AKBASE64_FLAG_EOF && p.src.len > 0) {
 				break;
 			}
 		}
@@ -281,7 +291,7 @@ stream_dec (struct base64_state *state,
 	// If this function returns false to signal a decoding error, it always
 	// means that the stream is considered invalid from here on.
 	if (ret == false) {
-		state->flags |= BASE64_FLAG_EOF;
+		state->flags |= AKBASE64_FLAG_EOF;
 	}
 
 	// Update the destination buffer pointer.
@@ -293,10 +303,10 @@ stream_dec (struct base64_state *state,
 // This function is used as a stub when a certain decoder is not compiled in.
 // It discards the inputs and returns an invalid decoding result.
 static inline bool
-stream_dec_stub (struct base64_state *state,
-                 const uint8_t       *src,
-                 size_t               src_len,
-                 uint8_t            **dst)
+stream_dec_stub (struct akbase64_state *state,
+                 const uint8_t         *src,
+                 size_t                 src_len,
+                 uint8_t              **dst)
 {
 	(void) state;
 	(void) src;

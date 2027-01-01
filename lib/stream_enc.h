@@ -17,12 +17,12 @@
 // full performance. The generated fully inlined function is specialized for a
 // certain architecture.
 static BASE64_FORCE_INLINE void
-stream_enc (struct base64_state *state,
-            const uint8_t       *src,
-            size_t               src_len,
-            uint8_t            **dst,
-            void (* accel1_fn) (struct base64_params *),
-            void (* accel2_fn) (struct base64_params *))
+stream_enc (struct akbase64_state *state,
+            const uint8_t         *src,
+            size_t                 src_len,
+            uint8_t              **dst,
+            void (* accel1_fn) (struct akbase64_params *),
+            void (* accel2_fn) (struct akbase64_params *))
 {
 	// For efficiency, create a local stack copy of the given parameters.
 	// The user's variables live at some arbitrary and unpredictable
@@ -33,14 +33,14 @@ stream_enc (struct base64_state *state,
 	// because it knows exactly where the variables are stored relative to
 	// the code. The values are copied back to the original locations when
 	// the function returns.
-	struct base64_params p = {
+	struct akbase64_params p = {
 		.src.buf = src,
 		.src.len = src_len,
 		.dst.buf = *dst,
 	};
 
 	// Also make local copies of some state structure members.
-	struct base64_state st = {
+	struct akbase64_state st = {
 		.bytes = state->bytes,
 		.carry = state->carry,
 	};
@@ -156,10 +156,10 @@ stream_enc (struct base64_state *state,
 // This function is used as a stub when a certain encoder is not compiled in.
 // It discards the inputs and returns zero output bytes.
 static inline void
-stream_enc_stub (struct base64_state *state,
-                 const uint8_t       *src,
-                 size_t               src_len,
-                 uint8_t            **dst)
+stream_enc_stub (struct akbase64_state *state,
+                 const uint8_t         *src,
+                 size_t                 src_len,
+                 uint8_t              **dst)
 {
 	(void) state;
 	(void) src;

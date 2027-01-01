@@ -43,10 +43,10 @@ vqtbl1q_u8 (const uint8x16_t lut, const uint8x16_t indices)
 #endif
 
 static void
-stream_enc_neon32 (struct base64_state *state,
-                   const uint8_t       *src,
-                   size_t               src_len,
-                   uint8_t            **dst)
+stream_enc_neon32 (struct akbase64_state *state,
+                   const uint8_t         *src,
+                   size_t                 src_len,
+                   uint8_t              **dst)
 {
 #ifdef BASE64_USE_NEON32
 	stream_enc(state, src, src_len, dst,
@@ -57,10 +57,10 @@ stream_enc_neon32 (struct base64_state *state,
 }
 
 static bool
-stream_dec_neon32 (struct base64_state *state,
-                   const uint8_t       *src,
-                   size_t               src_len,
-                   uint8_t            **dst)
+stream_dec_neon32 (struct akbase64_state *state,
+                   const uint8_t         *src,
+                   size_t                 src_len,
+                   uint8_t              **dst)
 {
 #ifdef BASE64_USE_NEON32
 	return stream_dec(state, src, src_len, dst,
@@ -71,7 +71,7 @@ stream_dec_neon32 (struct base64_state *state,
 }
 
 // Register the codec.
-const struct base64_codec base64_codec_neon32 = {
+const struct akbase64_codec akbase64_codec_neon32 = {
 	.dec = stream_dec_neon32,
 	.enc = stream_enc_neon32,
 

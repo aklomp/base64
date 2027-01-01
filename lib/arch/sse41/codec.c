@@ -29,10 +29,10 @@
 #endif
 
 static void
-stream_enc_sse41 (struct base64_state *state,
-                  const uint8_t       *src,
-                  size_t               src_len,
-                  uint8_t            **dst)
+stream_enc_sse41 (struct akbase64_state *state,
+                  const uint8_t         *src,
+                  size_t                 src_len,
+                  uint8_t              **dst)
 {
 #if HAVE_SSE41
 	stream_enc(state, src, src_len, dst,
@@ -43,10 +43,10 @@ stream_enc_sse41 (struct base64_state *state,
 }
 
 static bool
-stream_dec_sse41 (struct base64_state *state,
-                  const uint8_t       *src,
-                  size_t               src_len,
-                  uint8_t            **dst)
+stream_dec_sse41 (struct akbase64_state *state,
+                  const uint8_t         *src,
+                  size_t                 src_len,
+                  uint8_t              **dst)
 {
 #if HAVE_SSE41
 	return stream_dec(state, src, src_len, dst,
@@ -57,7 +57,7 @@ stream_dec_sse41 (struct base64_state *state,
 }
 
 // Register the codec.
-const struct base64_codec base64_codec_sse41 = {
+const struct akbase64_codec akbase64_codec_sse41 = {
 	.dec = stream_dec_sse41,
 	.enc = stream_enc_sse41,
 

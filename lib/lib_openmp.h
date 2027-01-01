@@ -4,17 +4,18 @@
 #include <omp.h>
 
 // This code makes some assumptions on the implementation of
-// base64_stream_encode_init(), base64_stream_encode() and base64_stream_decode().
+// akbase64_stream_encode_init(), akbase64_stream_encode() and
+// akbase64_stream_decode().
 // Basically these assumptions boil down to that when breaking the src into
 // parts, out parts can be written without side effects.
 // This is met when:
-// 1) base64_stream_encode() and base64_stream_decode() don't use globals;
+// 1) akbase64_stream_encode() and akbase64_stream_decode() don't use globals;
 // 2) the shared buffers src and dst are not read or written outside of the
-//    bounds of their parts, i.e.  when base64_stream_encode() reads a multiple
+//    bounds of their parts, i.e.  when akbase64_stream_encode() reads a multiple
 //    of 3 bytes, it must write no more then a multiple of 4 bytes, not even
 //    temporarily;
-// 3) the state flag can be discarded after base64_stream_encode() and
-//    base64_stream_decode() on the parts.
+// 3) the state flag can be discarded after akbase64_stream_encode() and
+//    akbase64_stream_decode() on the parts.
 
 /// Decode a section of Base64 input, using the state variable to restart the
 /// decoder state machine from where the last call stopped. Accelerate the
@@ -37,10 +38,10 @@
 /// \retval true  Section successfully decoded.
 /// \retval false A decoding error occurred.
 static bool
-stream_dec_openmp (struct base64_state *state,
-                   const uint8_t       *src,
-                   size_t               src_len,
-                   uint8_t            **dst)
+stream_dec_openmp (struct akbase64_state *state,
+                   const uint8_t         *src,
+                   size_t                 src_len,
+                   uint8_t              **dst)
 {
 	bool result = true;
 	int num_threads;
@@ -97,7 +98,7 @@ stream_dec_openmp (struct base64_state *state,
 			// any padding characters in their buffer slice.
 			// Padding characters will be handled at the end by a
 			// single-threaded cleanup pass.
-			state->flags |= BASE64_FLAG_DEC_REJECT_PADDING;
+			state->flags |= AKBASE64_FLAG_DEC_REJECT_PADDING;
 		}
 
 		// Single has an implicit barrier for all threads to wait here
@@ -128,7 +129,7 @@ stream_dec_openmp (struct base64_state *state,
 
 	// The initial state can be reused because each thread ended on a quad
 	// boundary. Clear the flag to allow padding characters in the input.
-	state->flags &= ~BASE64_FLAG_DEC_REJECT_PADDING;
+	state->flags &= ~AKBASE64_FLAG_DEC_REJECT_PADDING;
 
 	// Decode the remaining bytes.
 	return codec->dec(state, src, src_len, dst);
@@ -152,10 +153,10 @@ stream_dec_openmp (struct base64_state *state,
 ///                        free byte after encoding, so that the caller can
 ///                        calculate the number of bytes written.
 static void
-stream_enc_openmp (struct base64_state *state,
-                   const uint8_t       *src,
-                   size_t               src_len,
-                   uint8_t            **dst)
+stream_enc_openmp (struct akbase64_state *state,
+                   const uint8_t         *src,
+                   size_t                 src_len,
+                   uint8_t              **dst)
 {
 	int num_threads;
 	size_t slice_len_src;

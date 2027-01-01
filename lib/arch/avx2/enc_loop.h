@@ -6,7 +6,7 @@
 #include "enc_translate.h"
 
 static BASE64_FORCE_INLINE void
-enc_loop_avx2_inner_first (struct base64_params *p)
+enc_loop_avx2_inner_first (struct akbase64_params *p)
 {
 	// First load is done at s - 0 to not get a segfault.
 	__m256i src = _mm256_loadu_si256((__m256i *) p->src.buf);
@@ -25,7 +25,7 @@ enc_loop_avx2_inner_first (struct base64_params *p)
 }
 
 static BASE64_FORCE_INLINE void
-enc_loop_avx2_inner (struct base64_params *p)
+enc_loop_avx2_inner (struct akbase64_params *p)
 {
 	// Load input.
 	__m256i src = _mm256_loadu_si256((__m256i *) p->src.buf);
@@ -40,7 +40,7 @@ enc_loop_avx2_inner (struct base64_params *p)
 }
 
 static BASE64_FORCE_INLINE void
-enc_loop_avx2 (struct base64_params *p)
+enc_loop_avx2 (struct akbase64_params *p)
 {
 	if (p->src.len < 32) {
 		return;

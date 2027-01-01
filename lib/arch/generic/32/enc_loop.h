@@ -7,7 +7,7 @@
 #include "../../../tables/tables.h"
 
 static BASE64_FORCE_INLINE void
-enc_loop_generic_32_inner (struct base64_params *p)
+enc_loop_generic_32_inner (struct akbase64_params *p)
 {
 	uint32_t src;
 
@@ -32,7 +32,7 @@ enc_loop_generic_32_inner (struct base64_params *p)
 }
 
 static BASE64_FORCE_INLINE void
-enc_loop_generic_32 (struct base64_params *p)
+enc_loop_generic_32 (struct akbase64_params *p)
 {
 	if (p->src.len < 4) {
 		return;

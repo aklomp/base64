@@ -14,10 +14,10 @@
 #endif
 
 static void
-stream_enc_plain (struct base64_state *state,
-                  const uint8_t       *src,
-                  size_t               src_len,
-                  uint8_t            **dst)
+stream_enc_plain (struct akbase64_state *state,
+                  const uint8_t         *src,
+                  size_t                 src_len,
+                  uint8_t              **dst)
 {
 #if BASE64_WORDSIZE == 64
 	stream_enc(state, src, src_len, dst,
@@ -32,10 +32,10 @@ stream_enc_plain (struct base64_state *state,
 }
 
 static bool
-stream_dec_plain (struct base64_state *state,
-                  const uint8_t       *src,
-                  size_t               src_len,
-                  uint8_t            **dst)
+stream_dec_plain (struct akbase64_state *state,
+                  const uint8_t         *src,
+                  size_t                 src_len,
+                  uint8_t              **dst)
 {
 #if BASE64_WORDSIZE >= 32
 	return stream_dec(state, src, src_len, dst,
@@ -47,7 +47,7 @@ stream_dec_plain (struct base64_state *state,
 }
 
 // Register the codec.
-const struct base64_codec base64_codec_plain = {
+const struct akbase64_codec akbase64_codec_plain = {
 	.dec   = stream_dec_plain,
 	.enc   = stream_enc_plain,
 	.avail = true,
