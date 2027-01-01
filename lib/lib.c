@@ -22,7 +22,7 @@ static const struct base64_codec *codec;
 #endif
 
 void
-base64_stream_encode_init (struct base64_state *state, int flags)
+base64_stream_encode_init (struct akbase64_state *state, int flags)
 {
 	// If any of the arch force flags are set, redo the choice.
 	if (codec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
@@ -36,11 +36,11 @@ base64_stream_encode_init (struct base64_state *state, int flags)
 }
 
 void
-base64_stream_encode (struct base64_state *state,
-                      const char          *src,
-                      size_t               srclen,
-                      char                *out,
-                      size_t              *outlen)
+base64_stream_encode (struct akbase64_state *state,
+                      const char            *src,
+                      size_t                 srclen,
+                      char                  *out,
+                      size_t                *outlen)
 {
 	uint8_t *dst = (uint8_t *) out;
 	const uint8_t *dst_orig = dst;
@@ -58,11 +58,9 @@ base64_stream_encode (struct base64_state *state,
 }
 
 void
-base64_stream_encode_final
-	( struct base64_state	*state
-	, char			*out
-	, size_t		*outlen
-	)
+base64_stream_encode_final (struct akbase64_state *state,
+                            char                  *out,
+                            size_t                *outlen)
 {
 	uint8_t *o = (uint8_t *)out;
 
@@ -83,7 +81,7 @@ base64_stream_encode_final
 }
 
 void
-base64_stream_decode_init (struct base64_state *state, int flags)
+base64_stream_decode_init (struct akbase64_state *state, int flags)
 {
 	// If any of the arch force flags are set, redo the choice.
 	if (codec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
@@ -97,11 +95,11 @@ base64_stream_decode_init (struct base64_state *state, int flags)
 }
 
 int
-base64_stream_decode (struct base64_state *state,
-                      const char          *src,
-                      size_t               srclen,
-                      char                *out,
-                      size_t              *outlen)
+base64_stream_decode (struct akbase64_state *state,
+                      const char            *src,
+                      size_t                 srclen,
+                      char                  *out,
+                      size_t                *outlen)
 {
 	if (codec->avail == false) {
 		*outlen = 0;
@@ -133,7 +131,7 @@ base64_encode (const char *src,
                int         flags)
 {
 	size_t tail_len;
-	struct base64_state state;
+	struct akbase64_state state;
 
 	// Initialize the stream state structure.
 	base64_stream_encode_init(&state, flags);
@@ -155,7 +153,7 @@ base64_decode (const char *src,
                size_t     *outlen,
                int         flags)
 {
-	struct base64_state state;
+	struct akbase64_state state;
 
 	// Initialize the stream state structure.
 	base64_stream_decode_init(&state, flags);

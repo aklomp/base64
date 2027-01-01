@@ -37,10 +37,10 @@
 /// \retval true  Section successfully decoded.
 /// \retval false A decoding error occurred.
 static bool
-stream_dec_openmp (struct base64_state *state,
-                   const uint8_t       *src,
-                   size_t               src_len,
-                   uint8_t            **dst)
+stream_dec_openmp (struct akbase64_state *state,
+                   const uint8_t         *src,
+                   size_t                 src_len,
+                   uint8_t              **dst)
 {
 	bool result = true;
 	int num_threads;
@@ -152,10 +152,10 @@ stream_dec_openmp (struct base64_state *state,
 ///                        free byte after encoding, so that the caller can
 ///                        calculate the number of bytes written.
 static void
-stream_enc_openmp (struct base64_state *state,
-                   const uint8_t       *src,
-                   size_t               src_len,
-                   uint8_t            **dst)
+stream_enc_openmp (struct akbase64_state *state,
+                   const uint8_t         *src,
+                   size_t                 src_len,
+                   uint8_t              **dst)
 {
 	int num_threads;
 	size_t slice_len_src;

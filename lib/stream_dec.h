@@ -12,8 +12,8 @@
 // either be a valid Base64 character, or it can be a padding character, '='.
 // Returns true if the byte is valid, false if the byte is invalid.
 static BASE64_FORCE_INLINE bool
-handle_byte_2 (struct base64_params *p,
-               struct base64_state  *st)
+handle_byte_2 (struct base64_params  *p,
+               struct akbase64_state *st)
 {
 	// Fetch and decode the byte.
 	const uint8_t q = base64_table_dec_8bit[*p->src.buf];
@@ -56,8 +56,8 @@ handle_byte_2 (struct base64_params *p,
 // previous byte was a padding character, this byte must also be one.
 // Returns true if the byte is valid, false if the byte is invalid.
 static BASE64_FORCE_INLINE bool
-handle_byte_3 (struct base64_params *p,
-               struct base64_state  *st)
+handle_byte_3 (struct base64_params  *p,
+               struct akbase64_state *st)
 {
 	// Fetch and decode the byte.
 	const uint8_t q = base64_table_dec_8bit[*p->src.buf];
@@ -113,10 +113,10 @@ handle_byte_3 (struct base64_params *p,
 // when no decoding error has occurred. If the EOF flag is set, the terminating
 // stream padding has been encountered and the stream is considered finished.
 static BASE64_FORCE_INLINE bool
-stream_dec (struct base64_state *state,
-            const uint8_t       *src,
-            size_t               src_len,
-            uint8_t            **dst,
+stream_dec (struct akbase64_state *state,
+            const uint8_t         *src,
+            size_t                 src_len,
+            uint8_t              **dst,
             void (* accel1_fn) (struct base64_params *),
             void (* accel2_fn) (struct base64_params *))
 {
@@ -139,7 +139,7 @@ stream_dec (struct base64_state *state,
 	};
 
 	// Also make a local copy of the state structure.
-	struct base64_state st = *state;
+	struct akbase64_state st = *state;
 
 	// Return false if EOF has been reached and new bytes are incoming.
 	if (st.flags & BASE64_FLAG_EOF && p.src.len > 0) {
@@ -293,10 +293,10 @@ stream_dec (struct base64_state *state,
 // This function is used as a stub when a certain decoder is not compiled in.
 // It discards the inputs and returns an invalid decoding result.
 static inline bool
-stream_dec_stub (struct base64_state *state,
-                 const uint8_t       *src,
-                 size_t               src_len,
-                 uint8_t            **dst)
+stream_dec_stub (struct akbase64_state *state,
+                 const uint8_t         *src,
+                 size_t                 src_len,
+                 uint8_t              **dst)
 {
 	(void) state;
 	(void) src;

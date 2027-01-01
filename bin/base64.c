@@ -317,7 +317,7 @@ static bool
 encode (const struct config *config, struct buffer *buf)
 {
 	size_t nread, nout;
-	struct base64_state state;
+	struct akbase64_state state;
 
 	// Initialize the encoder's state structure.
 	base64_stream_encode_init(&state, 0);
@@ -405,7 +405,7 @@ static bool
 decode (const struct config *config, struct buffer *buf)
 {
 	size_t avail;
-	struct base64_state state;
+	struct akbase64_state state;
 
 	// Initialize the decoder's state structure.
 	base64_stream_decode_init(&state, 0);

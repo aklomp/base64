@@ -30,10 +30,10 @@
 #endif
 
 static void
-stream_enc_ssse3 (struct base64_state *state,
-                  const uint8_t       *src,
-                  size_t               src_len,
-                  uint8_t            **dst)
+stream_enc_ssse3 (struct akbase64_state *state,
+                  const uint8_t         *src,
+                  size_t                 src_len,
+                  uint8_t              **dst)
 {
 #if HAVE_SSSE3
 	stream_enc(state, src, src_len, dst,
@@ -44,10 +44,10 @@ stream_enc_ssse3 (struct base64_state *state,
 }
 
 static bool
-stream_dec_ssse3 (struct base64_state *state,
-                  const uint8_t       *src,
-                  size_t               src_len,
-                  uint8_t            **dst)
+stream_dec_ssse3 (struct akbase64_state *state,
+                  const uint8_t         *src,
+                  size_t                 src_len,
+                  uint8_t              **dst)
 {
 #if HAVE_SSSE3
 	return stream_dec(state, src, src_len, dst,

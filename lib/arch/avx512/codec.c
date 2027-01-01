@@ -12,10 +12,10 @@
 #endif
 
 static void
-stream_enc_avx512 (struct base64_state *state,
-                   const uint8_t       *src,
-                   size_t               src_len,
-                   uint8_t            **dst)
+stream_enc_avx512 (struct akbase64_state *state,
+                   const uint8_t         *src,
+                   size_t                 src_len,
+                   uint8_t              **dst)
 {
 #if HAVE_AVX512
 	stream_enc(state, src, src_len, dst,
@@ -27,10 +27,10 @@ stream_enc_avx512 (struct base64_state *state,
 
 // Reuse AVX2 decoding. Not supporting AVX512 at present.
 static bool
-stream_dec_avx512 (struct base64_state *state,
-                   const uint8_t       *src,
-                   size_t               src_len,
-                   uint8_t            **dst)
+stream_dec_avx512 (struct akbase64_state *state,
+                   const uint8_t         *src,
+                   size_t                 src_len,
+                   uint8_t              **dst)
 {
 #if HAVE_AVX512
 	return stream_dec(state, src, src_len, dst,

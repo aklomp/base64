@@ -273,13 +273,11 @@ Set `flags` to `0` for the default behavior, which is runtime feature detection 
 #### base64_encode
 
 ```c
-void base64_encode
-    ( const char  *src
-    , size_t       srclen
-    , char        *out
-    , size_t      *outlen
-    , int          flags
-    ) ;
+void base64_encode (const char *src,
+                    size_t      srclen,
+                    char       *out,
+                    size_t     *outlen,
+                    int         flags);
 ```
 
 Wrapper function to encode a plain string of given length.
@@ -290,10 +288,8 @@ The buffer in `out` has been allocated by the caller and is at least 4/3 the siz
 #### base64_stream_encode_init
 
 ```c
-void base64_stream_encode_init
-    ( struct base64_state  *state
-    , int                   flags
-    ) ;
+void base64_stream_encode_init (struct akbase64_state *state,
+                                int                    flags);
 ```
 
 Call this before calling `base64_stream_encode()` to init the state.
@@ -301,13 +297,11 @@ Call this before calling `base64_stream_encode()` to init the state.
 #### base64_stream_encode
 
 ```c
-void base64_stream_encode
-    ( struct base64_state  *state
-    , const char           *src
-    , size_t                srclen
-    , char                 *out
-    , size_t               *outlen
-    ) ;
+void base64_stream_encode (struct akbase64_state *state,
+                           const char            *src,
+                           size_t                 srclen,
+                           char                  *out,
+                           size_t                *outlen);
 ```
 
 Encodes the block of data of given length at `src`, into the buffer at `out`.
@@ -318,11 +312,9 @@ Does not zero-terminate or finalize the output.
 #### base64_stream_encode_final
 
 ```c
-void base64_stream_encode_final
-    ( struct base64_state  *state
-    , char                 *out
-    , size_t               *outlen
-    ) ;
+void base64_stream_encode_final (struct akbase64_state *state,
+                                 char                  *out,
+                                 size_t                *outlen);
 ```
 
 Finalizes the output begun by previous calls to `base64_stream_encode()`.
@@ -334,13 +326,11 @@ Adds the required end-of-stream markers if appropriate.
 #### base64_decode
 
 ```c
-int base64_decode
-    ( const char  *src
-    , size_t       srclen
-    , char        *out
-    , size_t      *outlen
-    , int          flags
-    ) ;
+int base64_decode (const char *src,
+                   size_t      srclen,
+                   char       *out,
+                   size_t     *outlen,
+                   int         flags);
 ```
 
 Wrapper function to decode a plain string of given length.
@@ -352,10 +342,8 @@ Returns `-1` if the chosen codec is not included in the current build.
 #### base64_stream_decode_init
 
 ```c
-void base64_stream_decode_init
-    ( struct base64_state  *state
-    , int                   flags
-    ) ;
+void base64_stream_decode_init (struct akbase64_state *state,
+                                int                    flags);
 ```
 
 Call this before calling `base64_stream_decode()` to init the state.
@@ -363,13 +351,11 @@ Call this before calling `base64_stream_decode()` to init the state.
 #### base64_stream_decode
 
 ```c
-int base64_stream_decode
-    ( struct base64_state  *state
-    , const char           *src
-    , size_t                srclen
-    , char                 *out
-    , size_t               *outlen
-    ) ;
+int base64_stream_decode (struct akbase64_state *state,
+                          const char            *src,
+                          size_t                 srclen,
+                          char                  *out,
+                          size_t                *outlen);
 ```
 
 Decodes the block of data of given length at `src`, into the buffer at `out`.
@@ -415,7 +401,7 @@ int main ()
 {
 	size_t nread, nout;
 	char buf[12000], out[16000];
-	struct base64_state state;
+	struct akbase64_state state;
 
 	// Initialize stream encoder:
 	base64_stream_encode_init(&state, 0);
