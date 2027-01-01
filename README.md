@@ -1,6 +1,39 @@
 # Fast Base64 stream encoder/decoder
 
-[![Build Status](https://github.com/aklomp/base64/actions/workflows/test.yml/badge.svg)](https://github.com/aklomp/base64/actions/workflows/test.yml)
+[![Build Status](https://github.com/aklomp/akbase64/actions/workflows/test.yml/badge.svg)](https://github.com/aklomp/akbase64/actions/workflows/test.yml)
+
+***Important note***: this library was renamed to `akbase64` on 2027-01-01. It
+was formerly known as `base64`. But there is more going on than just a rename.
+Until that work is done, this repository will be in an *inconsistent* state.
+Documentation might not match reality, some things may have the old names,
+and so on. External PRs are put on hold until everything settles.
+
+Some of the things that are currently being worked on are:
+
+- The public API will receive a number of changes (or rather, improvements). It
+  will mostly keep the same shape, and a backwards compatibility shim will be
+  provided. However, until the next release point, the API in the master
+  branch is ***not stable***.
+
+- All the name prefixes (and many other things) need to be renamed from
+  `base64_` to `akbase64_`. This is tricky to do in-place, and will be done
+  incrementally.
+
+- Various internal components will be refactored, such as the test harness and
+  the runtime codec selection. This will take some time before it's complete.
+
+- The build system will probably be changed to use CMake as the primary build
+  system. The old Makefile-based build will be phased out, then removed.
+
+The goal is to release an `akbase64-0.99.0` once the code has stabilized in its
+new form.
+
+For more details on this migration, see
+[issue #180](https://github.com/aklomp/akbase64/issues/180). All work is done
+by me, the repo owner, *without help from AI*. The library's core remains
+human-written.
+
+---------------
 
 This is an implementation of a base64 stream encoding/decoding library in C99
 with SIMD (AVX2, AVX512, NEON, AArch64/NEON, SSSE3, SSE4.1, SSE4.2, AVX) and
@@ -423,7 +456,7 @@ written to standard output.
 ## Tests
 
 See `tests/` for a small test suite. Testing is automated with
-[GitHub Actions](https://github.com/aklomp/base64/actions), which builds and
+[GitHub Actions](https://github.com/aklomp/akbase64/actions), which builds and
 tests the code across various architectures.
 
 ## Benchmarks
