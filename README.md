@@ -249,35 +249,35 @@ legitimate zero bytes. In the encoding step, returning the length saves the
 overhead of calling `strlen()` on the output. If you insist on the trailing
 zero, you can easily add it yourself at the given offset.
 
-### Flags
+### Codecs
 
-Some API calls take a `flags` argument.
+Some API calls take a `codec` argument.
 That argument can be used to force the use of a specific codec, even if that codec is a no-op in the current build.
 Mainly there for testing purposes, this is also useful on ARM where the only way to do runtime NEON detection is to ask the OS if it's available.
-The following constants can be used:
+The following codec structures are exported, and a pointer to them can be passed to the API calls:
 
-- `BASE64_FORCE_AVX2`
-- `BASE64_FORCE_AVX512`
-- `BASE64_FORCE_NEON32`
-- `BASE64_FORCE_NEON64`
-- `BASE64_FORCE_PLAIN`
-- `BASE64_FORCE_SSSE3`
-- `BASE64_FORCE_SSE41`
-- `BASE64_FORCE_SSE42`
-- `BASE64_FORCE_AVX`
+- `akbase64_codec_avx`
+- `akbase64_codec_avx2`
+- `akbase64_codec_avx512`
+- `akbase64_codec_neon32`
+- `akbase64_codec_neon64`
+- `akbase64_codec_plain`
+- `akbase64_codec_sse41`
+- `akbase64_codec_sse42`
+- `akbase64_codec_ssse3`
 
-Set `flags` to `0` for the default behavior, which is runtime feature detection on x86, a compile-time fixed codec on ARM, and the plain codec on other platforms.
+Set `codec` to `NULL` for the default behavior, which is runtime feature detection on x86, a compile-time fixed codec on ARM, and the plain codec on other platforms.
 
 ### Encoding
 
 #### akbase64_encode
 
 ```c
-void akbase64_encode (const char *src,
-                      size_t      src_len,
-                      char       *dst,
-                      size_t     *dst_len,
-                      int         flags);
+void akbase64_encode (const void                  *src,
+                      size_t                       src_len,
+                      void                        *dst,
+                      size_t                      *dst_len,
+                      const struct akbase64_codec *codec);
 ```
 
 Wrapper function to encode a plain string of given length.
@@ -288,8 +288,8 @@ The buffer in `dst` has been allocated by the caller and is at least 4/3 the siz
 #### akbase64_stream_encode_init
 
 ```c
-void akbase64_stream_encode_init (struct akbase64_state *state,
-                                  int                    flags);
+void akbase64_stream_encode_init (struct akbase64_state       *state,
+                                  const struct akbase64_codec *codec);
 ```
 
 Call this before calling `akbase64_stream_encode()` to init the state.
@@ -298,9 +298,9 @@ Call this before calling `akbase64_stream_encode()` to init the state.
 
 ```c
 void akbase64_stream_encode (struct akbase64_state *state,
-                             const char            *src,
+                             const void            *src,
                              size_t                 src_len,
-                             char                  *dst,
+                             void                  *dst,
                              size_t                *dst_len);
 ```
 
@@ -313,7 +313,7 @@ Does not zero-terminate or finalize the output.
 
 ```c
 void akbase64_stream_encode_final (struct akbase64_state *state,
-                                   char                  *dst,
+                                   void                  *dst,
                                    size_t                *dst_len);
 ```
 
@@ -326,24 +326,23 @@ Adds the required end-of-stream markers if appropriate.
 #### akbase64_decode
 
 ```c
-int akbase64_decode (const char *src,
-                     size_t      src_len,
-                     char       *dst,
-                     size_t     *dst_len,
-                     int         flags);
+bool akbase64_decode (const void                  *src,
+                      size_t                       src_len,
+                      void                        *dst,
+                      size_t                      *dst_len,
+                      const struct akbase64_codec *codec);
 ```
 
 Wrapper function to decode a plain string of given length.
 Output is written to `dst` without trailing zero. Output length in bytes is written to `dst_len`.
 The buffer in `dst` has been allocated by the caller and is at least 3/4 the size of the input.
-Returns `1` for success, and `0` when a decode error has occured due to invalid input.
-Returns `-1` if the chosen codec is not included in the current build.
+Returns `true` for success, and `false` when a decode error has occured due to invalid input.
 
 #### akbase64_stream_decode_init
 
 ```c
-void akbase64_stream_decode_init (struct akbase64_state *state,
-                                  int                    flags);
+void akbase64_stream_decode_init (struct akbase64_state       *state,
+                                  const struct akbase64_codec *codec);
 ```
 
 Call this before calling `akbase64_stream_decode()` to init the state.
@@ -351,20 +350,26 @@ Call this before calling `akbase64_stream_decode()` to init the state.
 #### akbase64_stream_decode
 
 ```c
-int akbase64_stream_decode (struct akbase64_state *state,
-                            const char            *src,
-                            size_t                 src_len,
-                            char                  *dst,
-                            size_t                *dst_len);
+bool akbase64_stream_decode (struct akbase64_state *state,
+                             const void            *src,
+                             size_t                 src_len,
+                             void                  *dst,
+                             size_t                *dst_len);
 ```
 
 Decodes the block of data of given length at `src`, into the buffer at `dst`.
 Caller is responsible for allocating a large enough destination buffer; it must be at least 3/4 the size of the source buffer, but take some margin.
 Places the number of new bytes written into `dst_len` (which is set to zero when the function starts).
 Does not zero-terminate the output.
-Returns 1 if all is well, and 0 if a decoding error was found, such as an invalid character.
-Returns -1 if the chosen codec is not included in the current build.
-Used by the test harness to check whether a codec is available for testing.
+Returns `true` if all is well, and `false` if a decoding error was found, such as an invalid character.
+
+#### akbase64_stream_decode_final
+
+```c
+bool akbase64_stream_decode_final (const struct akbase64_state *state);
+```
+
+After decoding a stream of data, this function checks that the data ended on a 4-byte boundary.
 
 ## Examples
 
@@ -382,7 +387,7 @@ int main (void)
 	size_t srclen = sizeof(src) - 1;
 	size_t dstlen;
 
-	akbase64_encode(src, srclen, dst, &dstlen, 0);
+	akbase64_encode(src, srclen, dst, &dstlen, NULL);
 
 	fwrite(dst, dstlen, 1, stdout);
 
@@ -404,7 +409,7 @@ int main (void)
 	struct akbase64_state state;
 
 	// Initialize the stream encoder state structure.
-	akbase64_stream_encode_init(&state, 0);
+	akbase64_stream_encode_init(&state, NULL);
 
 	// Read the contents of stdin into the buffer.
 	while ((nread = fread(buf, 1, sizeof(buf), stdin)) > 0) {

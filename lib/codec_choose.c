@@ -86,61 +86,6 @@
 
 #endif
 
-// Codec registration structure declarations.
-extern const struct akbase64_codec akbase64_codec_avx;
-extern const struct akbase64_codec akbase64_codec_avx2;
-extern const struct akbase64_codec akbase64_codec_avx512;
-extern const struct akbase64_codec akbase64_codec_neon32;
-extern const struct akbase64_codec akbase64_codec_neon64;
-extern const struct akbase64_codec akbase64_codec_plain;
-extern const struct akbase64_codec akbase64_codec_sse41;
-extern const struct akbase64_codec akbase64_codec_sse42;
-extern const struct akbase64_codec akbase64_codec_ssse3;
-
-static const struct akbase64_codec *
-codec_choose_forced (const int flags)
-{
-	// If the user wants to use a certain codec,
-	// always allow it, even if the codec is a no-op.
-	// For testing purposes.
-
-	if (!(flags & AKBASE64_FLAGS_ARCH_MASK)) {
-		return NULL;
-	}
-
-	// Sort codecs by largest acceleration potential, in case the user
-	// sets multiple flags by mistake.
-	if (flags & BASE64_FORCE_AVX512) {
-		return &akbase64_codec_avx512;
-	}
-	if (flags & BASE64_FORCE_AVX2) {
-		return &akbase64_codec_avx2;
-	}
-	if (flags & BASE64_FORCE_AVX) {
-		return &akbase64_codec_avx;
-	}
-	if (flags & BASE64_FORCE_NEON64) {
-		return &akbase64_codec_neon64;
-	}
-	if (flags & BASE64_FORCE_NEON32) {
-		return &akbase64_codec_neon32;
-	}
-	if (flags & BASE64_FORCE_SSE42) {
-		return &akbase64_codec_sse42;
-	}
-	if (flags & BASE64_FORCE_SSE41) {
-		return &akbase64_codec_sse41;
-	}
-	if (flags & BASE64_FORCE_SSSE3) {
-		return &akbase64_codec_ssse3;
-	}
-	if (flags & BASE64_FORCE_PLAIN) {
-		return &akbase64_codec_plain;
-	}
-
-	return NULL;
-}
-
 static const struct akbase64_codec *
 codec_choose_arm (void)
 {
@@ -255,19 +200,16 @@ codec_choose_x86 (void)
 }
 
 const struct akbase64_codec *
-akbase64_codec_choose (const int flags)
+akbase64_codec_choose (void)
 {
 	const struct akbase64_codec *codec;
 
-	// Check if the user forced a codec through the flags.
-	if ((codec = codec_choose_forced(flags)) != NULL) {
-		return codec;
-	}
-
-	// Do runtime architecture feature detection.
+	// Runtime feature detection for ARM platforms.
 	if ((codec = codec_choose_arm()) != NULL) {
 		return codec;
 	}
+
+	// Runtime feature detection for x86 platforms.
 	if ((codec = codec_choose_x86()) != NULL) {
 		return codec;
 	}

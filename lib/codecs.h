@@ -13,14 +13,14 @@
 
 // Almost end-of-file: a padding character has been seen in byte 3 of an input
 // quad, so byte 4 must also be a padding character.
-#define AKBASE64_FLAG_ALMOST_EOF		(1 << 9)
+#define AKBASE64_FLAG_ALMOST_EOF		(1 << 0)
 
 // End-of-file: the end of the stream has been reached or invalid input has
 // been encountered.
-#define AKBASE64_FLAG_EOF			(1 << 10)
+#define AKBASE64_FLAG_EOF			(1 << 1)
 
 // Treat the occurrence of any padding characters as an error during decoding.
-#define AKBASE64_FLAG_DEC_REJECT_PADDING	(1 << 11)
+#define AKBASE64_FLAG_DEC_REJECT_PADDING	(1 << 2)
 
 // Internal structure to group the parameters needed by encoding and decoding
 // (codec) functions.
@@ -57,16 +57,11 @@ typedef void (* akbase64_enc_fn) (struct akbase64_state *, const uint8_t *, size
 typedef bool (* akbase64_dec_fn) (struct akbase64_state *, const uint8_t *, size_t, uint8_t **);
 
 // Internal structure to bundle a codec's decoder and encoder functions.
-struct akbase64_codec {
+struct akbase64_codec_fn {
 
 	// Pointer to the codec's stream decoder function.
 	akbase64_dec_fn dec;
 
 	// Pointer to the codec's stream encoder function.
 	akbase64_enc_fn enc;
-
-	// Whether support for this codec has been compiled in.
-	bool avail;
 };
-
-extern const struct akbase64_codec *akbase64_codec_choose (const int flags);

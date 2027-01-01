@@ -57,10 +57,16 @@ stream_dec_ssse3 (struct akbase64_state *state,
 #endif
 }
 
-// Register the codec.
-const struct akbase64_codec akbase64_codec_ssse3 = {
+// Function pointer structure.
+static const struct akbase64_codec_fn fn = {
 	.dec = stream_dec_ssse3,
 	.enc = stream_enc_ssse3,
+};
+
+// Register the codec.
+const struct akbase64_codec akbase64_codec_ssse3 = {
+	.name = "SSSE3",
+	.fn   = &fn,
 
 #if HAVE_SSSE3
 	.avail = true,

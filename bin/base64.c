@@ -320,7 +320,7 @@ encode (const struct config *config, struct buffer *buf)
 	struct akbase64_state state;
 
 	// Initialize the encoder's state structure.
-	akbase64_stream_encode_init(&state, 0);
+	akbase64_stream_encode_init(&state, NULL);
 
 	// Read raw data into the buffer.
 	while ((nread = fread(buf->raw, 1, BUFFER_RAW_SIZE, config->fp)) > 0) {
@@ -408,7 +408,7 @@ decode (const struct config *config, struct buffer *buf)
 	struct akbase64_state state;
 
 	// Initialize the decoder's state structure.
-	akbase64_stream_decode_init(&state, 0);
+	akbase64_stream_decode_init(&state, NULL);
 
 	// Read encoded data into the buffer. Use the smallest buffer size to
 	// be on the safe side: the decoded output will fit the raw buffer.
@@ -444,8 +444,8 @@ decode (const struct config *config, struct buffer *buf)
 			}
 
 			// Decode the chunk into the raw buffer.
-			if (akbase64_stream_decode(&state, start, len,
-			                           outbuf, &outlen) == 0) {
+			if (!akbase64_stream_decode(&state, start, len,
+			                            outbuf, &outlen)) {
 				fprintf(stderr, "%s: %s: decoding error\n",
 				        config->name, config->file);
 				return false;
