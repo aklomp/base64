@@ -6,7 +6,7 @@
 #include "dec_reshuffle.h"
 
 static BASE64_FORCE_INLINE bool
-dec_loop_avx2_inner (struct base64_params *p)
+dec_loop_avx2_inner (struct akbase64_params *p)
 {
 	const __m256i lut_lo = _mm256_setr_epi8(
 		0x15, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11,
@@ -60,7 +60,7 @@ dec_loop_avx2_inner (struct base64_params *p)
 }
 
 static BASE64_FORCE_INLINE void
-dec_loop_avx2 (struct base64_params *p)
+dec_loop_avx2 (struct akbase64_params *p)
 {
 	if (p->src.len < 45) {
 		return;

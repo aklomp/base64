@@ -6,7 +6,7 @@
 #include "enc_reshuffle.h"
 
 static BASE64_FORCE_INLINE void
-enc_loop_neon64_inner (struct base64_params *p, const uint8x16x4_t tbl_enc)
+enc_loop_neon64_inner (struct akbase64_params *p, const uint8x16x4_t tbl_enc)
 {
 	// Load 48 bytes and deinterleave.
 	uint8x16x3_t src = vld3q_u8(p->src.buf);
@@ -30,7 +30,7 @@ enc_loop_neon64_inner (struct base64_params *p, const uint8x16x4_t tbl_enc)
 }
 
 static BASE64_FORCE_INLINE void
-enc_loop_neon64 (struct base64_params *p)
+enc_loop_neon64 (struct akbase64_params *p)
 {
 	const size_t rounds = p->src.len / 48;
 

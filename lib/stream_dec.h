@@ -8,12 +8,17 @@
 #include "codecs.h"
 #include "tables/tables.h"
 
-// Handle byte 2 (the third byte) of a Base64-encoded quad. This byte can
-// either be a valid Base64 character, or it can be a padding character, '='.
-// Returns true if the byte is valid, false if the byte is invalid.
+/// Handle byte 2 (the third byte) of a Base64-encoded quad. This byte can
+/// either be a valid Base64 character, or it can be a padding character, '='.
+///
+/// \param[in,out] p  Valid pointer to the parameters structure.
+/// \param[in,out] st Valid pointer to the stream decoder state structure.
+///
+/// \retval true  The byte is valid.
+/// \retval false The byte is invalid.
 static BASE64_FORCE_INLINE bool
-handle_byte_2 (struct base64_params  *p,
-               struct akbase64_state *st)
+handle_byte_2 (struct akbase64_params *p,
+               struct akbase64_state  *st)
 {
 	// Fetch and decode the byte.
 	const uint8_t q = base64_table_dec_8bit[*p->src.buf];
@@ -51,13 +56,18 @@ handle_byte_2 (struct base64_params  *p,
 	return true;
 }
 
-// Handle byte 3 (the fourth byte) of a Base64-encoded quad. This byte can
-// either be a valid Base64 character, or it can be a padding character. If the
-// previous byte was a padding character, this byte must also be one.
-// Returns true if the byte is valid, false if the byte is invalid.
+/// Handle byte 3 (the fourth byte) of a Base64-encoded quad. This byte can
+/// either be a valid Base64 character, or it can be a padding character. If
+/// the previous byte was a padding character, this byte must also be one.
+///
+/// \param[in,out] p  Valid pointer to the parameters structure.
+/// \param[in,out] st Valid pointer to the stream decoder state structure.
+///
+/// \retval true  The byte is valid.
+/// \retval false The byte is invalid.
 static BASE64_FORCE_INLINE bool
-handle_byte_3 (struct base64_params  *p,
-               struct akbase64_state *st)
+handle_byte_3 (struct akbase64_params *p,
+               struct akbase64_state  *st)
 {
 	// Fetch and decode the byte.
 	const uint8_t q = base64_table_dec_8bit[*p->src.buf];
@@ -117,8 +127,8 @@ stream_dec (struct akbase64_state *state,
             const uint8_t         *src,
             size_t                 src_len,
             uint8_t              **dst,
-            void (* accel1_fn) (struct base64_params *),
-            void (* accel2_fn) (struct base64_params *))
+            void (* accel1_fn) (struct akbase64_params *),
+            void (* accel2_fn) (struct akbase64_params *))
 {
 	bool ret = false;
 	uint8_t q;
@@ -132,7 +142,7 @@ stream_dec (struct akbase64_state *state,
 	// because it knows exactly where the variables are stored relative to
 	// the code. The values are copied back to the original locations when
 	// the function returns.
-	struct base64_params p = {
+	struct akbase64_params p = {
 		.src.buf = src,
 		.src.len = src_len,
 		.dst.buf = *dst,

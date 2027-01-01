@@ -7,7 +7,7 @@
 #include "enc_translate.h"
 
 static BASE64_FORCE_INLINE void
-enc_loop_ssse3_inner (struct base64_params *p)
+enc_loop_ssse3_inner (struct akbase64_params *p)
 {
 	// Load input.
 	__m128i str = _mm_loadu_si128((__m128i *) p->src.buf);
@@ -26,7 +26,7 @@ enc_loop_ssse3_inner (struct base64_params *p)
 }
 
 static BASE64_FORCE_INLINE void
-enc_loop_ssse3 (struct base64_params *p)
+enc_loop_ssse3 (struct akbase64_params *p)
 {
 	if (p->src.len < 16) {
 		return;

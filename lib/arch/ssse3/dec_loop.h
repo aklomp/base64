@@ -74,7 +74,7 @@
 // 1111 0x10 andlut     0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10 0x10
 
 static BASE64_FORCE_INLINE bool
-dec_loop_ssse3_inner (struct base64_params *p)
+dec_loop_ssse3_inner (struct akbase64_params *p)
 {
 	const __m128i lut_lo = _mm_setr_epi8(
 		0x15, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11,
@@ -124,7 +124,7 @@ dec_loop_ssse3_inner (struct base64_params *p)
 }
 
 static BASE64_FORCE_INLINE void
-dec_loop_ssse3 (struct base64_params *p)
+dec_loop_ssse3 (struct akbase64_params *p)
 {
 	if (p->src.len < 24) {
 		return;

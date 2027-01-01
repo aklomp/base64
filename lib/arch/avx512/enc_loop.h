@@ -6,7 +6,7 @@
 #include "enc_reshuffle_translate.h"
 
 static BASE64_FORCE_INLINE void
-enc_loop_avx512_inner (struct base64_params *p)
+enc_loop_avx512_inner (struct akbase64_params *p)
 {
 	// Load input.
 	__m512i src = _mm512_loadu_si512((__m512i *) p->src.buf);
@@ -20,7 +20,7 @@ enc_loop_avx512_inner (struct base64_params *p)
 }
 
 static BASE64_FORCE_INLINE void
-enc_loop_avx512 (struct base64_params *p)
+enc_loop_avx512 (struct akbase64_params *p)
 {
 	if (p->src.len < 64) {
 		return;

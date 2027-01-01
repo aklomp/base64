@@ -24,7 +24,7 @@
 
 // Internal structure to group the parameters needed by encoding and decoding
 // (codec) functions.
-struct base64_params {
+struct akbase64_params {
 
 	// Reference to the immutable source buffer containing the data to
 	// encode or decode.

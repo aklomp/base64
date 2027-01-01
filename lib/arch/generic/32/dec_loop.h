@@ -8,7 +8,7 @@
 #include "../../../tables/tables.h"
 
 static BASE64_FORCE_INLINE bool
-dec_loop_generic_32_inner (struct base64_params *p)
+dec_loop_generic_32_inner (struct akbase64_params *p)
 {
 	const uint32_t str
 		= base64_table_dec_32bit_d0[p->src.buf[0]]
@@ -38,7 +38,7 @@ dec_loop_generic_32_inner (struct base64_params *p)
 }
 
 static BASE64_FORCE_INLINE void
-dec_loop_generic_32 (struct base64_params *p)
+dec_loop_generic_32 (struct akbase64_params *p)
 {
 	if (p->src.len < 8) {
 		return;

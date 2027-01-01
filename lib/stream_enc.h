@@ -21,8 +21,8 @@ stream_enc (struct akbase64_state *state,
             const uint8_t         *src,
             size_t                 src_len,
             uint8_t              **dst,
-            void (* accel1_fn) (struct base64_params *),
-            void (* accel2_fn) (struct base64_params *))
+            void (* accel1_fn) (struct akbase64_params *),
+            void (* accel2_fn) (struct akbase64_params *))
 {
 	// For efficiency, create a local stack copy of the given parameters.
 	// The user's variables live at some arbitrary and unpredictable
@@ -33,7 +33,7 @@ stream_enc (struct akbase64_state *state,
 	// because it knows exactly where the variables are stored relative to
 	// the code. The values are copied back to the original locations when
 	// the function returns.
-	struct base64_params p = {
+	struct akbase64_params p = {
 		.src.buf = src,
 		.src.len = src_len,
 		.dst.buf = *dst,

@@ -83,7 +83,7 @@
 #pragma GCC diagnostic ignored "-Woverlength-strings"
 
 static BASE64_FORCE_INLINE void
-enc_loop_neon64 (struct base64_params *p)
+enc_loop_neon64 (struct akbase64_params *p)
 {
 	size_t rounds = p->src.len / 48;
 
