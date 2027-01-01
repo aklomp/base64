@@ -15,7 +15,7 @@ assert_enc (int flags, const char *src, const char *dst)
 	size_t srclen = strlen(src);
 	size_t dstlen = strlen(dst);
 
-	base64_encode(src, srclen, out, &outlen, flags);
+	akbase64_encode(src, srclen, out, &outlen, flags);
 
 	if (outlen != dstlen) {
 		printf("FAIL: encoding of '%s': length expected %lu, got %lu\n", src,
@@ -38,7 +38,7 @@ assert_dec (int flags, const char *src, const char *dst)
 	size_t srclen = strlen(src);
 	size_t dstlen = strlen(dst);
 
-	if (!base64_decode(src, srclen, out, &outlen, flags)) {
+	if (!akbase64_decode(src, srclen, out, &outlen, flags)) {
 		printf("FAIL: decoding of '%s': decoding error\n", src);
 		return true;
 	}
@@ -65,11 +65,11 @@ assert_roundtrip (int flags, const char *src)
 	size_t tmplen;
 	size_t srclen = strlen(src);
 
-	// Encode the input into global buffer:
-	base64_encode(src, srclen, out, &outlen, flags);
+	// Encode the input into the global buffer.
+	akbase64_encode(src, srclen, out, &outlen, flags);
 
-	// Decode the global buffer into local temp buffer:
-	if (!base64_decode(out, outlen, tmp, &tmplen, flags)) {
+	// Decode the global buffer into the local temp buffer.
+	if (!akbase64_decode(out, outlen, tmp, &tmplen, flags)) {
 		printf("FAIL: decoding of '%s': decoding error\n", out);
 		return true;
 	}
@@ -122,12 +122,12 @@ test_char_table (int flags, bool use_malloc)
 			memcpy(src, &chr[i], chrlen);
 		}
 
-		base64_encode(src, chrlen, enc, &enclen, flags);
+		akbase64_encode(src, chrlen, enc, &enclen, flags);
 		if (use_malloc) {
 			free(src);
 		}
 
-		if (!base64_decode(enc, enclen, dec, &declen, flags)) {
+		if (!akbase64_decode(enc, enclen, dec, &declen, flags)) {
 			printf("FAIL: decoding @ %d: decoding error\n", i);
 			fail = true;
 			continue;
@@ -164,7 +164,7 @@ test_streaming (int flags)
 		chr[i] = (unsigned char)i;
 
 	// Create reference base64 encoding:
-	base64_encode(chr, 256, ref, &reflen, BASE64_FORCE_PLAIN);
+	akbase64_encode(chr, 256, ref, &reflen, BASE64_FORCE_PLAIN);
 
 	// Encode the table with various block sizes and compare to reference:
 	for (size_t bs = 1; bs < 255; bs++)
@@ -173,17 +173,17 @@ test_streaming (int flags)
 		size_t partlen = 0;
 		size_t enclen  = 0;
 
-		base64_stream_encode_init(&state, flags);
+		akbase64_stream_encode_init(&state, flags);
 		memset(enc, 0, 400);
 		for (;;) {
-			base64_stream_encode(&state, &chr[inpos], (inpos + bs > 256) ? 256 - inpos : bs, &enc[enclen], &partlen);
+			akbase64_stream_encode(&state, &chr[inpos], (inpos + bs > 256) ? 256 - inpos : bs, &enc[enclen], &partlen);
 			enclen += partlen;
 			if (inpos + bs > 256) {
 				break;
 			}
 			inpos += bs;
 		}
-		base64_stream_encode_final(&state, &enc[enclen], &partlen);
+		akbase64_stream_encode_final(&state, &enc[enclen], &partlen);
 		enclen += partlen;
 
 		if (enclen != reflen) {
@@ -210,9 +210,9 @@ test_streaming (int flags)
 		size_t partlen = 0;
 		size_t enclen  = 0;
 
-		base64_stream_decode_init(&state, flags);
+		akbase64_stream_decode_init(&state, flags);
 		memset(enc, 0, 400);
-		while (base64_stream_decode(&state, &ref[inpos], (inpos + bs > reflen) ? reflen - inpos : bs, &enc[enclen], &partlen)) {
+		while (akbase64_stream_decode(&state, &ref[inpos], (inpos + bs > reflen) ? reflen - inpos : bs, &enc[enclen], &partlen)) {
 			enclen += partlen;
 			inpos += bs;
 
@@ -260,12 +260,12 @@ test_invalid_dec_input (int flags)
 	for (int i = 0; i < 256; i++)
 		chr[i] = (unsigned char)i;
 
-	// Create reference base64 encoding:
-	base64_encode(chr, 256, enc, &enclen, BASE64_FORCE_PLAIN);
+	// Create the reference base64 encoding.
+	akbase64_encode(chr, 256, enc, &enclen, BASE64_FORCE_PLAIN);
 
 	// Test invalid strings returns error.
 	for (size_t i = 0U; i < sizeof(invalid_strings) / sizeof(invalid_strings[0]); ++i) {
-		if (base64_decode(invalid_strings[i], strlen(invalid_strings[i]), dec, &declen, flags)) {
+		if (akbase64_decode(invalid_strings[i], strlen(invalid_strings[i]), dec, &declen, flags)) {
 			printf("FAIL: decoding invalid input \"%s\": no decoding error\n", invalid_strings[i]);
 			fail = true;
 		}
@@ -278,7 +278,7 @@ test_invalid_dec_input (int flags)
 
 			enc[i] = invalid_set[c];
 
-			if (base64_decode(enc, enclen, dec, &declen, flags)) {
+			if (akbase64_decode(enc, enclen, dec, &declen, flags)) {
 				printf("FAIL: decoding invalid input @ %d: no decoding error\n", (int)i);
 				fail = true;
 				enc[i] = backup;
@@ -297,7 +297,7 @@ test_invalid_dec_input (int flags)
 			enc[i+0] = invalid_set[c];
 			enc[i+2] = invalid_set[c];
 
-			if (base64_decode(enc, enclen, dec, &declen, flags)) {
+			if (akbase64_decode(enc, enclen, dec, &declen, flags)) {
 				printf("FAIL: decoding invalid input @ %d: no decoding error\n", (int)i);
 				fail = true;
 				enc[i+0] = backup;
