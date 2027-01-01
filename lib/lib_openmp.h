@@ -98,7 +98,7 @@ stream_dec_openmp (struct akbase64_state *state,
 			// any padding characters in their buffer slice.
 			// Padding characters will be handled at the end by a
 			// single-threaded cleanup pass.
-			state->flags |= BASE64_FLAG_DEC_REJECT_PADDING;
+			state->flags |= AKBASE64_FLAG_DEC_REJECT_PADDING;
 		}
 
 		// Single has an implicit barrier for all threads to wait here
@@ -129,7 +129,7 @@ stream_dec_openmp (struct akbase64_state *state,
 
 	// The initial state can be reused because each thread ended on a quad
 	// boundary. Clear the flag to allow padding characters in the input.
-	state->flags &= ~BASE64_FLAG_DEC_REJECT_PADDING;
+	state->flags &= ~AKBASE64_FLAG_DEC_REJECT_PADDING;
 
 	// Decode the remaining bytes.
 	return codec->dec(state, src, src_len, dst);

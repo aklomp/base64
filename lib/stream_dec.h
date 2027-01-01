@@ -32,13 +32,13 @@ handle_byte_2 (struct akbase64_params *p,
 	case 254:
 		// The input character is the padding character. This character
 		// can be invalid if a state flag forbids it.
-		if (st->flags & BASE64_FLAG_DEC_REJECT_PADDING) {
+		if (st->flags & AKBASE64_FLAG_DEC_REJECT_PADDING) {
 			return false;
 		}
 
 		// Set the "almost EOF" flag to signal that the fourth byte in
 		// the quad must be the padding character.
-		st->flags |= BASE64_FLAG_ALMOST_EOF;
+		st->flags |= AKBASE64_FLAG_ALMOST_EOF;
 		break;
 
 	default:
@@ -74,7 +74,7 @@ handle_byte_3 (struct akbase64_params *p,
 
 	// If the "almost EOF" flag is set, this input character *must* be the
 	// padding character.
-	if (q != 254 && st->flags & BASE64_FLAG_ALMOST_EOF) {
+	if (q != 254 && st->flags & AKBASE64_FLAG_ALMOST_EOF) {
 		return false;
 	}
 
@@ -87,13 +87,13 @@ handle_byte_3 (struct akbase64_params *p,
 	case 254:
 		// The input character is the padding character. This character
 		// can be invalid if a state flag forbids it.
-		if (st->flags & BASE64_FLAG_DEC_REJECT_PADDING) {
+		if (st->flags & AKBASE64_FLAG_DEC_REJECT_PADDING) {
 			return false;
 		}
 
 		// When the padding character appears in the last byte, it
 		// always signals EOF.
-		st->flags |= BASE64_FLAG_EOF;
+		st->flags |= AKBASE64_FLAG_EOF;
 		break;
 
 	default:
@@ -152,7 +152,7 @@ stream_dec (struct akbase64_state *state,
 	struct akbase64_state st = *state;
 
 	// Return false if EOF has been reached and new bytes are incoming.
-	if (st.flags & BASE64_FLAG_EOF && p.src.len > 0) {
+	if (st.flags & AKBASE64_FLAG_EOF && p.src.len > 0) {
 		return false;
 	}
 
@@ -279,7 +279,7 @@ stream_dec (struct akbase64_state *state,
 
 			// Yield with false if the stream reached EOF but more
 			// data is pending.
-			if (st.flags & BASE64_FLAG_EOF && p.src.len > 0) {
+			if (st.flags & AKBASE64_FLAG_EOF && p.src.len > 0) {
 				break;
 			}
 		}
@@ -291,7 +291,7 @@ stream_dec (struct akbase64_state *state,
 	// If this function returns false to signal a decoding error, it always
 	// means that the stream is considered invalid from here on.
 	if (ret == false) {
-		state->flags |= BASE64_FLAG_EOF;
+		state->flags |= AKBASE64_FLAG_EOF;
 	}
 
 	// Update the destination buffer pointer.

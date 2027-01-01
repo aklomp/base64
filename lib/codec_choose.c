@@ -104,7 +104,7 @@ codec_choose_forced (const int flags)
 	// always allow it, even if the codec is a no-op.
 	// For testing purposes.
 
-	if (!(flags & BASE64_FLAGS_ARCH_MASK)) {
+	if (!(flags & AKBASE64_FLAGS_ARCH_MASK)) {
 		return NULL;
 	}
 

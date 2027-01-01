@@ -25,12 +25,12 @@ void
 akbase64_stream_encode_init (struct akbase64_state *state, int flags)
 {
 	// If any of the arch force flags are set, redo the choice.
-	if (codec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
+	if (codec == NULL || flags & AKBASE64_FLAGS_ARCH_MASK) {
 		codec = akbase64_codec_choose(flags);
 	}
 
 	// The user can only set public flags, not internal ones.
-	state->flags = flags & BASE64_FLAGS_ARCH_MASK;
+	state->flags = flags & AKBASE64_FLAGS_ARCH_MASK;
 	state->bytes = 0;
 	state->carry = 0;
 }
@@ -83,12 +83,12 @@ void
 akbase64_stream_decode_init (struct akbase64_state *state, int flags)
 {
 	// If any of the arch force flags are set, redo the choice.
-	if (codec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
+	if (codec == NULL || flags & AKBASE64_FLAGS_ARCH_MASK) {
 		codec = akbase64_codec_choose(flags);
 	}
 
 	// The user can only set public flags, not internal ones.
-	state->flags = flags & BASE64_FLAGS_ARCH_MASK;
+	state->flags = flags & AKBASE64_FLAGS_ARCH_MASK;
 	state->bytes = 0;
 	state->carry = 0;
 }

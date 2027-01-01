@@ -47,7 +47,7 @@ extern "C" {
 #define BASE64_FORCE_AVX512	(1 << 8)
 
 /* Bitmask that is a bitwise union of all architecture force flags. */
-#define BASE64_FLAGS_ARCH_MASK ((1 << 9) - 1)
+#define AKBASE64_FLAGS_ARCH_MASK ((1 << 9) - 1)
 
 /* State structure, for internal use. Do not modify its contents directly or
  * rely on any of its values. Use the init functions to initialize it. It is
