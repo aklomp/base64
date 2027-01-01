@@ -9,6 +9,16 @@
 #include "config.h"
 #include "env.h"
 
+#if HAVE_SVE2 && defined(__linux__) && defined(__aarch64__)
+#  include <sys/auxv.h>
+#  ifndef AT_HWCAP2
+#    define AT_HWCAP2 26
+#  endif
+#  ifndef HWCAP2_SVE2
+#    define HWCAP2_SVE2 (1UL << 1)
+#  endif
+#endif
+
 #if (__x86_64__ || __i386__ || _M_X86 || _M_X64)
   #define BASE64_X86
   #if (HAVE_SSSE3 || HAVE_SSE41 || HAVE_SSE42 || HAVE_AVX || HAVE_AVX2 || HAVE_AVX512)
@@ -96,6 +106,7 @@ extern const struct base64_codec base64_codec_plain;
 extern const struct base64_codec base64_codec_sse41;
 extern const struct base64_codec base64_codec_sse42;
 extern const struct base64_codec base64_codec_ssse3;
+extern const struct base64_codec base64_codec_sve2;
 
 static const struct base64_codec *
 codec_choose_forced (const int flags)
@@ -118,6 +129,9 @@ codec_choose_forced (const int flags)
 	}
 	if (flags & BASE64_FORCE_AVX) {
 		return &base64_codec_avx;
+	}
+	if (flags & BASE64_FORCE_SVE2) {
+		return &base64_codec_sve2;
 	}
 	if (flags & BASE64_FORCE_NEON64) {
 		return &base64_codec_neon64;
@@ -144,6 +158,11 @@ codec_choose_forced (const int flags)
 static const struct base64_codec *
 codec_choose_arm (void)
 {
+#if HAVE_SVE2 && defined(__linux__) && defined(__aarch64__)
+	if (getauxval(AT_HWCAP2) & HWCAP2_SVE2) {
+		return &base64_codec_sve2;
+	}
+#endif
 #if HAVE_NEON64 || ((defined(__ARM_NEON__) || defined(__ARM_NEON)) && HAVE_NEON32)
 
 	// Unfortunately there is no portable way to check for NEON

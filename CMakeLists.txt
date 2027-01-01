@@ -71,6 +71,9 @@ add_feature_info(NEON32 BASE64_WITH_NEON32 "add NEON32 codepath")
 cmake_dependent_option(BASE64_WITH_NEON64 "add NEON64 codepath" ON _TARGET_ARCH_arm64 OFF)
 add_feature_info(NEON64 BASE64_WITH_NEON64 "add NEON64 codepath")
 
+cmake_dependent_option(BASE64_WITH_SVE2 "add SVE2 codepath" OFF _TARGET_ARCH_arm64 OFF)
+add_feature_info(SVE2 BASE64_WITH_SVE2 "add SVE2 codepath")
+
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
 
@@ -124,6 +127,7 @@ add_library(base64
 
     lib/arch/neon32/codec.c
     lib/arch/neon64/codec.c
+    lib/arch/sve2/codec.c
 )
 
 target_include_directories(base64
@@ -221,7 +225,15 @@ elseif (_TARGET_ARCH STREQUAL "arm")
         )
     endif()
 
-#elseif (_TARGET_ARCH STREQUAL "arm64" AND BASE64_WITH_NEON64)
+elseif (_TARGET_ARCH STREQUAL "arm64")
+    set(BASE64_SVE2_CFLAGS "${COMPILE_FLAGS_SVE2}" CACHE STRING "the SVE2 compile flags (for 'lib/arch/sve2/codec.c')")
+    mark_as_advanced(BASE64_SVE2_CFLAGS)
+
+    if (BASE64_WITH_SVE2)
+        set_source_files_properties("lib/arch/sve2/codec.c" PROPERTIES
+            COMPILE_FLAGS "${BASE64_SVE2_CFLAGS} "
+        )
+    endif()
 
 endif()
 

@@ -54,9 +54,10 @@ extern "C" {
 #define BASE64_FORCE_SSE42	(1 << 6)
 #define BASE64_FORCE_AVX	(1 << 7)
 #define BASE64_FORCE_AVX512	(1 << 8)
+#define BASE64_FORCE_SVE2	(1 << 9)
 
 /* Bitmask that is a bitwise union of all architecture force flags. */
-#define BASE64_FLAGS_ARCH_MASK ((1 << 9) - 1)
+#define BASE64_FLAGS_ARCH_MASK ((1 << 10) - 1)
 
 /* State structure, for internal use. Do not modify its contents directly or
  * rely on any of its values. Use the init functions to initialize it. It is

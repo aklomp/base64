@@ -25,6 +25,7 @@ macro(define_SIMD_compile_flags)
 
         #arm
         set(COMPILE_FLAGS_NEON32 "-mfpu=neon")
+        set(COMPILE_FLAGS_SVE2 "-march=armv8-a+sve2")
     elseif(MSVC)
         set(COMPILE_FLAGS_SSSE3 " ")
         set(COMPILE_FLAGS_SSE41 " ")

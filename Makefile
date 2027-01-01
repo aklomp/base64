@@ -9,6 +9,7 @@ OBJS = \
   lib/arch/generic/codec.o \
   lib/arch/neon32/codec.o \
   lib/arch/neon64/codec.o \
+  lib/arch/sve2/codec.o \
   lib/arch/ssse3/codec.o \
   lib/arch/sse41/codec.o \
   lib/arch/sse42/codec.o \
@@ -21,6 +22,7 @@ HAVE_AVX512 = 0
 HAVE_AVX2   = 0
 HAVE_NEON32 = 0
 HAVE_NEON64 = 0
+HAVE_SVE2   = 0
 HAVE_SSSE3  = 0
 HAVE_SSE41  = 0
 HAVE_SSE42  = 0
@@ -39,6 +41,9 @@ ifdef NEON32_CFLAGS
 endif
 ifdef NEON64_CFLAGS
   HAVE_NEON64 = 1
+endif
+ifdef SVE2_CFLAGS
+  HAVE_SVE2 = 1
 endif
 ifdef SSSE3_CFLAGS
   HAVE_SSSE3 = 1
@@ -82,6 +87,7 @@ lib/config.h:
 	@echo "#define HAVE_AVX2   $(HAVE_AVX2)"   >> $@
 	@echo "#define HAVE_NEON32 $(HAVE_NEON32)" >> $@
 	@echo "#define HAVE_NEON64 $(HAVE_NEON64)" >> $@
+	@echo "#define HAVE_SVE2   $(HAVE_SVE2)"   >> $@
 	@echo "#define HAVE_SSSE3  $(HAVE_SSSE3)"  >> $@
 	@echo "#define HAVE_SSE41  $(HAVE_SSE41)"  >> $@
 	@echo "#define HAVE_SSE42  $(HAVE_SSE42)"  >> $@
@@ -94,6 +100,7 @@ lib/arch/avx512/codec.o: CFLAGS += $(AVX512_CFLAGS)
 lib/arch/avx2/codec.o:   CFLAGS += $(AVX2_CFLAGS)
 lib/arch/neon32/codec.o: CFLAGS += $(NEON32_CFLAGS)
 lib/arch/neon64/codec.o: CFLAGS += $(NEON64_CFLAGS)
+lib/arch/sve2/codec.o:   CFLAGS += $(SVE2_CFLAGS)
 lib/arch/ssse3/codec.o:  CFLAGS += $(SSSE3_CFLAGS)
 lib/arch/sse41/codec.o:  CFLAGS += $(SSE41_CFLAGS)
 lib/arch/sse42/codec.o:  CFLAGS += $(SSE42_CFLAGS)

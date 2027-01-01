@@ -223,7 +223,8 @@ jobs:
           run: |
             echo "::group::CMake Configure"
             cmake -B out -Werror=dev -DBASE64_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release \
-              -DBASE64_WITH_NEON32=${{ matrix.arch == 'armv7' && 'ON' || 'OFF' }}
+              -DBASE64_WITH_NEON32=${{ matrix.arch == 'armv7' && 'ON' || 'OFF' }} \
+              -DBASE64_WITH_SVE2=${{ matrix.arch == 'aarch64' && 'ON' || 'OFF' }}
             echo "::endgroup::CMake Configure"
             echo "::group::CMake Build"
             cmake --build out --config Release --verbose
