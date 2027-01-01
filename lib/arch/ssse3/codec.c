@@ -58,7 +58,7 @@ stream_dec_ssse3 (struct akbase64_state *state,
 }
 
 // Register the codec.
-const struct base64_codec base64_codec_ssse3 = {
+const struct akbase64_codec akbase64_codec_ssse3 = {
 	.dec = stream_dec_ssse3,
 	.enc = stream_enc_ssse3,
 

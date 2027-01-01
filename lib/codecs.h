@@ -53,20 +53,20 @@ struct akbase64_params {
 	} dst;
 };
 
-typedef void (* base64_enc_fn) (struct akbase64_state *, const uint8_t *, size_t, uint8_t **);
-typedef bool (* base64_dec_fn) (struct akbase64_state *, const uint8_t *, size_t, uint8_t **);
+typedef void (* akbase64_enc_fn) (struct akbase64_state *, const uint8_t *, size_t, uint8_t **);
+typedef bool (* akbase64_dec_fn) (struct akbase64_state *, const uint8_t *, size_t, uint8_t **);
 
 // Internal structure to bundle a codec's decoder and encoder functions.
-struct base64_codec {
+struct akbase64_codec {
 
 	// Pointer to the codec's stream decoder function.
-	base64_dec_fn dec;
+	akbase64_dec_fn dec;
 
 	// Pointer to the codec's stream encoder function.
-	base64_enc_fn enc;
+	akbase64_enc_fn enc;
 
 	// Whether support for this codec has been compiled in.
 	bool avail;
 };
 
-extern const struct base64_codec *base64_codec_choose (const int flags);
+extern const struct akbase64_codec *akbase64_codec_choose (const int flags);

@@ -66,7 +66,7 @@ stream_dec_avx (struct akbase64_state *state,
 }
 
 // Register the codec.
-const struct base64_codec base64_codec_avx = {
+const struct akbase64_codec akbase64_codec_avx = {
 	.dec = stream_dec_avx,
 	.enc = stream_enc_avx,
 

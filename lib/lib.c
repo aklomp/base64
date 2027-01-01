@@ -9,7 +9,7 @@
 // These static function pointers are initialized once when the library is
 // first used, and remain in use for the remaining lifetime of the program.
 // The idea being that CPU features don't change at runtime.
-static const struct base64_codec *codec;
+static const struct akbase64_codec *codec;
 
 #ifdef _OPENMP
 
@@ -26,7 +26,7 @@ base64_stream_encode_init (struct akbase64_state *state, int flags)
 {
 	// If any of the arch force flags are set, redo the choice.
 	if (codec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
-		codec = base64_codec_choose(flags);
+		codec = akbase64_codec_choose(flags);
 	}
 
 	// The user can only set public flags, not internal ones.
@@ -85,7 +85,7 @@ base64_stream_decode_init (struct akbase64_state *state, int flags)
 {
 	// If any of the arch force flags are set, redo the choice.
 	if (codec == NULL || flags & BASE64_FLAGS_ARCH_MASK) {
-		codec = base64_codec_choose(flags);
+		codec = akbase64_codec_choose(flags);
 	}
 
 	// The user can only set public flags, not internal ones.

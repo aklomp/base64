@@ -52,7 +52,7 @@ stream_dec_neon64 (struct akbase64_state *state,
 }
 
 // Register the codec.
-const struct base64_codec base64_codec_neon64 = {
+const struct akbase64_codec akbase64_codec_neon64 = {
 	.dec = stream_dec_neon64,
 	.enc = stream_enc_neon64,
 

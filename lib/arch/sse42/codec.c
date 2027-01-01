@@ -57,7 +57,7 @@ stream_dec_sse42 (struct akbase64_state *state,
 }
 
 // Register the codec.
-const struct base64_codec base64_codec_sse42 = {
+const struct akbase64_codec akbase64_codec_sse42 = {
 	.dec = stream_dec_sse42,
 	.enc = stream_enc_sse42,
 

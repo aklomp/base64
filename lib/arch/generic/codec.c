@@ -47,7 +47,7 @@ stream_dec_plain (struct akbase64_state *state,
 }
 
 // Register the codec.
-const struct base64_codec base64_codec_plain = {
+const struct akbase64_codec akbase64_codec_plain = {
 	.dec   = stream_dec_plain,
 	.enc   = stream_enc_plain,
 	.avail = true,
